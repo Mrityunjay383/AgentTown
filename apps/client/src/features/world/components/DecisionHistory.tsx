@@ -122,7 +122,7 @@ export function DecisionHistory({history, isLoading, error,}: DecisionHistoryPro
                                 </div>
                             </div>
 
-                            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-800 pt-3 sm:grid-cols-3">
+                            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-800 pt-3 sm:grid-cols-4">
                                 <ResourceChange
                                     label="Reputation"
                                     before={decision.reputationBefore}
@@ -139,6 +139,12 @@ export function DecisionHistory({history, isLoading, error,}: DecisionHistoryPro
                                     label="Food"
                                     before={decision.foodBefore}
                                     after={decision.foodAfter}
+                                />
+
+                                <ResourceChange
+                                    label="Land"
+                                    before={decision.landBefore}
+                                    after={decision.landAfter}
                                 />
                             </div>
                         </article>

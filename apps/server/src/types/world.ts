@@ -1,5 +1,3 @@
-export type AgentRole = "TRADER" | "FARMER" | "BUILDER";
-
 export type AgentGoal =
     | "MAXIMIZE_PROFIT"
     | "MAINTAIN_REPUTATION"
@@ -12,12 +10,12 @@ export interface Inventory {
 export interface Agent {
     id: string;
     name: string;
-    role: AgentRole;
     goal: AgentGoal;
 
     cash: number;
     reputation: number;
     inventory: Inventory;
+    land: number;
 }
 
 export interface SystemState {
@@ -26,6 +24,7 @@ export interface SystemState {
     land: number;
     buysFoodAt: number;
     sellsFoodAt: number;
+    sellsLandAt: number;
 }
 
 export interface WorldState {

@@ -1,13 +1,13 @@
 export type Agent = {
     id: string;
     name: string;
-    role: string;
     goal: string;
     cash: number;
     reputation: number;
     inventory: {
         food: number;
     };
+    land: number;
 };
 
 export type SystemState = {
@@ -16,6 +16,7 @@ export type SystemState = {
     land: number;
     buysFoodAt: number;
     sellsFoodAt: number;
+    sellsLandAt: number;
 };
 
 export type WorldState = {

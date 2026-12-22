@@ -6,6 +6,7 @@ import type {DecisionRecord, DecisionStatus} from "../types/decision.js";
 import {evaluateAction} from "./policyEvaluator.js";
 import {settleSystemSale} from "./systemSale.js";
 import {settleSystemPurchase} from "./systemPurchase.js";
+import {settleLandPurchase} from "./landPurchase.js";
 
 export interface ActionOutcome {
     record: DecisionRecord;
@@ -24,6 +25,7 @@ function createRecord(
         cash: number;
         food: number;
         reputation: number;
+        land: number;
     },
     agent?: WorldState["agents"][number],
 ): DecisionRecord {
@@ -45,6 +47,8 @@ function createRecord(
         foodAfter: agent?.inventory.food ?? before.food,
         reputationBefore: before.reputation,
         reputationAfter: agent?.reputation ?? before.reputation,
+        landBefore: before.land,
+        landAfter: agent?.land ?? before.land,
     };
 }
 
@@ -59,6 +63,7 @@ export function processAction(
         cash: agent?.cash ?? 0,
         food: agent?.inventory.food ?? 0,
         reputation: agent?.reputation ?? 0,
+        land: agent?.land ?? 0,
     };
 
     const policy = evaluateAction(world, action, random);
@@ -112,11 +117,17 @@ export function processAction(
         };
     }
 
-    if (action.type === "SELL_TO_SYSTEM" || action.type === "BUY_FROM_SYSTEM") {
+    if (
+        action.type === "SELL_TO_SYSTEM" ||
+        action.type === "BUY_FROM_SYSTEM" ||
+        action.type === "BUY_LAND"
+    ) {
         const settlement =
             action.type === "SELL_TO_SYSTEM"
                 ? settleSystemSale(agent, world.system, action)
-                : settleSystemPurchase(agent, world.system, action);
+                : action.type === "BUY_FROM_SYSTEM"
+                    ? settleSystemPurchase(agent, world.system, action)
+                    : settleLandPurchase(agent, world.system, action);
 
         return {
             record: createRecord(

@@ -25,9 +25,6 @@ export function AgentCard({ agent }: AgentCardProps) {
                         <h3 className="truncate text-lg font-semibold text-white">
                             {agent.name}
                         </h3>
-                        <p className="mt-1 text-xs font-medium uppercase tracking-wider text-slate-400">
-                            {agent.role.replaceAll("_", " ")}
-                        </p>
                     </div>
                 </div>
 
@@ -47,7 +44,7 @@ export function AgentCard({ agent }: AgentCardProps) {
             </div>
 
             {/* Resources */}
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                     label="Cash"
                     value={agent.cash}
@@ -60,6 +57,13 @@ export function AgentCard({ agent }: AgentCardProps) {
                     value={agent.inventory.food}
                     description="Inventory units"
                     valueColor="text-amber-400"
+                />
+
+                <StatCard
+                    label="Land"
+                    value={agent.land}
+                    description="Units owned"
+                    valueColor="text-lime-400"
                 />
 
                 <StatCard

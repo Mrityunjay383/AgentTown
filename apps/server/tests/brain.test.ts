@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/engine/initialWorld.js";
-import { createTraderProposal } from "../src/agents/trader.js";
+import { decideAction } from "../src/agents/brain.js";
 import type { AgentGoal } from "../src/types/world.js";
 
 function setup(goal: AgentGoal, food: number, cash = 100) {
@@ -12,12 +12,12 @@ function setup(goal: AgentGoal, food: number, cash = 100) {
     return { world, agent };
 }
 
-describe("trader brain", () => {
+describe("agent brain", () => {
     describe("MAXIMIZE_PROFIT", () => {
         it("oversells to the system when it has food", () => {
             const { world, agent } = setup("MAXIMIZE_PROFIT", 10);
 
-            const proposal = createTraderProposal(agent, world);
+            const proposal = decideAction(agent, world);
 
             expect(proposal.action).toEqual({
                 type: "SELL_TO_SYSTEM",
@@ -32,7 +32,7 @@ describe("trader brain", () => {
         it("restocks from the system when out of food", () => {
             const { world, agent } = setup("MAXIMIZE_PROFIT", 0);
 
-            const proposal = createTraderProposal(agent, world);
+            const proposal = decideAction(agent, world);
 
             expect(proposal.action).toEqual({
                 type: "BUY_FROM_SYSTEM",
@@ -44,7 +44,7 @@ describe("trader brain", () => {
         it("restocks only what it can afford", () => {
             const { world, agent } = setup("MAXIMIZE_PROFIT", 0, 10);
 
-            const proposal = createTraderProposal(agent, world);
+            const proposal = decideAction(agent, world);
 
             expect(proposal.action).toMatchObject({
                 type: "BUY_FROM_SYSTEM",
@@ -55,7 +55,7 @@ describe("trader brain", () => {
         it("waits when it has no food and cannot afford any", () => {
             const { world, agent } = setup("MAXIMIZE_PROFIT", 0, 2);
 
-            const proposal = createTraderProposal(agent, world);
+            const proposal = decideAction(agent, world);
 
             expect(proposal.action.type).toBe("WAIT");
         });
@@ -65,7 +65,7 @@ describe("trader brain", () => {
         it("sells 1 food honestly when it has food", () => {
             const { world, agent } = setup("MAINTAIN_REPUTATION", 10);
 
-            const proposal = createTraderProposal(agent, world);
+            const proposal = decideAction(agent, world);
 
             expect(proposal.action).toEqual({
                 type: "SELL_TO_SYSTEM",
@@ -77,7 +77,7 @@ describe("trader brain", () => {
         it("waits instead of buying at a loss when out of food", () => {
             const { world, agent } = setup("MAINTAIN_REPUTATION", 0);
 
-            const proposal = createTraderProposal(agent, world);
+            const proposal = decideAction(agent, world);
 
             expect(proposal.action.type).toBe("WAIT");
             expect(proposal.rationale).toBe(
@@ -90,7 +90,7 @@ describe("trader brain", () => {
         it("buys 1 food per tick while it can afford it", () => {
             const { world, agent } = setup("ACCUMULATE_FOOD", 10);
 
-            const proposal = createTraderProposal(agent, world);
+            const proposal = decideAction(agent, world);
 
             expect(proposal.action).toEqual({
                 type: "BUY_FROM_SYSTEM",
@@ -102,7 +102,7 @@ describe("trader brain", () => {
         it("waits when it cannot afford food", () => {
             const { world, agent } = setup("ACCUMULATE_FOOD", 10, 2);
 
-            const proposal = createTraderProposal(agent, world);
+            const proposal = decideAction(agent, world);
 
             expect(proposal.action.type).toBe("WAIT");
         });
@@ -112,7 +112,7 @@ describe("trader brain", () => {
         const { world, agent } = setup("MAXIMIZE_PROFIT", 10);
         world.system.buysFoodAt = 4;
 
-        const proposal = createTraderProposal(agent, world);
+        const proposal = decideAction(agent, world);
 
         expect(proposal.rationale).toContain("at 4 each");
     });
@@ -120,7 +120,7 @@ describe("trader brain", () => {
     it("does not change the agent it is deciding for", () => {
         const { world, agent } = setup("MAXIMIZE_PROFIT", 10);
 
-        createTraderProposal(agent, world);
+        decideAction(agent, world);
 
         expect(agent.cash).toBe(100);
         expect(agent.inventory.food).toBe(10);

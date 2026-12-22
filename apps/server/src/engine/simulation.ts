@@ -4,7 +4,7 @@ import type { WorldState } from "../types/world.js";
 import { createWorldSnapshot } from "./worldSnapshot.js";
 import { processAction } from "./actionProcessor.js";
 import { DecisionHistory } from "./decisionHistory.js";
-import { defaultBrains, type BrainRegistry } from "../agents/brains.js";
+import { decideAction, type AgentBrain } from "../agents/brain.js";
 
 export interface TickResult {
     world: WorldState;
@@ -23,7 +23,7 @@ export class Simulation {
     constructor(
         private readonly world: WorldState,
         private readonly random: () => number = Math.random,
-        private readonly brains: BrainRegistry = defaultBrains,
+        private readonly brain: AgentBrain = decideAction,
     ) {}
 
     // One full multi-agent tick:
@@ -36,11 +36,7 @@ export class Simulation {
         const proposals: ActionProposal[] = [];
 
         for (const agent of observation.agents) {
-            const brain = this.brains[agent.role];
-
-            if (brain) {
-                proposals.push(brain(agent, observation));
-            }
+            proposals.push(this.brain(agent, observation));
         }
 
         return this.advanceTick(proposals);

@@ -30,4 +30,6 @@ export interface DecisionRecord {
     foodAfter: number;
     reputationBefore: number;
     reputationAfter: number;
+    landBefore: number;
+    landAfter: number;
 }

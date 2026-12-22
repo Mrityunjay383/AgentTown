@@ -13,29 +13,29 @@ describe("GET /world", () => {
                 {
                     id: "agent-mira",
                     name: "Mira",
-                    role: "TRADER",
                     goal: "MAXIMIZE_PROFIT",
                     cash: 100,
                     reputation: 50,
                     inventory: { food: 10 },
+                    land: 0,
                 },
                 {
                     id: "agent-bram",
                     name: "Bram",
-                    role: "TRADER",
                     goal: "MAINTAIN_REPUTATION",
                     cash: 100,
                     reputation: 50,
                     inventory: { food: 10 },
+                    land: 0,
                 },
                 {
                     id: "agent-cora",
                     name: "Cora",
-                    role: "TRADER",
                     goal: "ACCUMULATE_FOOD",
                     cash: 100,
                     reputation: 50,
                     inventory: { food: 10 },
+                    land: 0,
                 },
             ],
             system: {
@@ -44,6 +44,7 @@ describe("GET /world", () => {
                 land: 100,
                 buysFoodAt: 3,
                 sellsFoodAt: 3,
+                sellsLandAt: 250,
             },
         });
     });

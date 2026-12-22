@@ -6,13 +6,13 @@ import type {Agent} from "../../../../types/world.ts";
 const mira: Agent = {
     id: "agent-mira",
     name: "Mira",
-    role: "TRADER",
     goal: "MAXIMIZE_PROFIT",
     cash: 100,
     reputation: 50,
     inventory: {
         food: 10,
     },
+    land: 0,
 };
 
 describe("AgentCard", () => {
@@ -20,7 +20,6 @@ describe("AgentCard", () => {
         render(<AgentCard agent={mira}/>);
 
         expect(screen.getByText("Mira")).toBeInTheDocument();
-        expect(screen.getByText("TRADER")).toBeInTheDocument();
         expect(screen.getByText("MAXIMIZE PROFIT")).toBeInTheDocument();
         expect(screen.getByText("100")).toBeInTheDocument();
         expect(screen.getByText("50")).toBeInTheDocument();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/engine/initialWorld.js";
 import { Simulation } from "../src/engine/simulation.js";
-import type { BrainRegistry } from "../src/agents/brains.js";
+import type { AgentBrain } from "../src/agents/brain.js";
 import type { Agent, WorldState } from "../src/types/world.js";
 
 const miraExploit = {
@@ -106,7 +106,7 @@ describe("simulation", () => {
         expect(actualWorld.agents[0].inventory.food).toBe(10);
     });
 
-    it("lets every agent with a brain act once per tick", () => {
+    it("lets every agent act once per tick", () => {
         const simulation = new Simulation(createInitialWorld(), () => 0.01);
 
         const result = simulation.runTick();
@@ -151,6 +151,7 @@ describe("simulation", () => {
         const totals = (world: WorldState) => ({
             cash: world.system.cash + world.agents.reduce((sum, a) => sum + a.cash, 0),
             food: world.system.food + world.agents.reduce((sum, a) => sum + a.inventory.food, 0),
+            land: world.system.land + world.agents.reduce((sum, a) => sum + a.land, 0),
         });
 
         const before = totals(simulation.getWorld());
@@ -185,27 +186,25 @@ describe("simulation", () => {
     it("gives every brain the same start-of-tick snapshot", () => {
         const seen: { tick: number; miraFood: number }[] = [];
 
-        const recordingBrains: BrainRegistry = {
-            TRADER: (self, world) => {
-                seen.push({
-                    tick: world.tick,
-                    miraFood: findAgent(world, "agent-mira").inventory.food,
-                });
-                return {
-                    action: {
-                        type: "SELL_TO_SYSTEM",
-                        agentId: self.id,
-                        quantity: 1,
-                    },
-                    rationale: `${self.name} sells one food.`,
-                };
-            },
+        const recordingBrain: AgentBrain = (self, world) => {
+            seen.push({
+                tick: world.tick,
+                miraFood: findAgent(world, "agent-mira").inventory.food,
+            });
+            return {
+                action: {
+                    type: "SELL_TO_SYSTEM",
+                    agentId: self.id,
+                    quantity: 1,
+                },
+                rationale: `${self.name} sells one food.`,
+            };
         };
 
         const simulation = new Simulation(
             createInitialWorld(),
             () => 0.99,
-            recordingBrains,
+            recordingBrain,
         );
 
         simulation.runTick();
@@ -214,19 +213,6 @@ describe("simulation", () => {
             { tick: 0, miraFood: 10 },
             { tick: 0, miraFood: 10 },
             { tick: 0, miraFood: 10 },
-        ]);
-    });
-
-    it("skips agents whose role has no brain", () => {
-        const world = createInitialWorld();
-        world.agents[1].role = "FARMER";
-
-        const simulation = new Simulation(world, () => 0.99);
-        const result = simulation.runTick();
-
-        expect(result.decisions.map((decision) => decision.agentId)).toEqual([
-            "agent-cora",
-            "agent-mira",
         ]);
     });
 
@@ -272,6 +258,28 @@ describe("simulation", () => {
         expect(decision.reputationAfter).toBe(51);
         expect(decision.reputationPenalty).toBe(0);
         expect(decision.outcomeMessage).toContain("Reputation +1");
+    });
+
+    it("records land bought from the town in the decision", () => {
+        const world = createInitialWorld();
+        findAgent(world, "agent-cora").cash = 300;
+
+        const simulation = new Simulation(world);
+        const result = simulation.advanceTick([
+            {
+                action: { type: "BUY_LAND", agentId: "agent-cora", units: 1 },
+                rationale: "Cora buys land to grow food.",
+            },
+        ]);
+
+        const decision = result.decisions[0];
+        expect(decision.status).toBe("EXECUTED");
+        expect(decision.cashBefore).toBe(300);
+        expect(decision.cashAfter).toBe(50);
+        expect(decision.landBefore).toBe(0);
+        expect(decision.landAfter).toBe(1);
+        expect(result.world.system.land).toBe(99);
+        expect(result.world.system.cash).toBe(10_250);
     });
 
     it("records a failed purchase without changing anything", () => {

@@ -14,17 +14,17 @@ function createWorld(): WorldState {
     const mira: Agent = {
         id: "agent-mira",
         name: "Mira",
-        role: "TRADER",
         goal: "MAXIMIZE_PROFIT",
         cash: 100,
         reputation: 50,
         inventory: { food: 10 },
+        land: 0,
     };
 
     return {
         tick: 0,
         agents: [mira],
-        system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3 },
+        system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3, sellsLandAt: 250 },
     };
 }
 

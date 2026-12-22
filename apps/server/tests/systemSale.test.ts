@@ -6,16 +6,16 @@ function createMira(): Agent {
     return {
         id: "agent-mira",
         name: "Mira",
-        role: "TRADER",
         goal: "MAXIMIZE_PROFIT",
         cash: 100,
         reputation: 50,
         inventory: { food: 10 },
+        land: 0,
     };
 }
 
 function createSystem(overrides: Partial<SystemState> = {}): SystemState {
-    return { cash: 1_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3, ...overrides };
+    return { cash: 1_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3, sellsLandAt: 250, ...overrides };
 }
 
 describe("system sale", () => {

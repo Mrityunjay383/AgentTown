@@ -1,6 +1,8 @@
 import type { ActionProposal } from "../types/action.js";
 import type { Agent, WorldState } from "../types/world.js";
 
+export type AgentBrain = (self: Agent, world: WorldState) => ActionProposal;
+
 const RESTOCK_QUANTITY = 10;
 
 function wait(agent: Agent, reason: string): ActionProposal {
@@ -64,10 +66,7 @@ function accumulateFood(agent: Agent, world: WorldState): ActionProposal {
     return wait(agent, "cannot afford more food, so waits.");
 }
 
-export function createTraderProposal(
-    agent: Agent,
-    world: WorldState,
-): ActionProposal {
+export const decideAction: AgentBrain = (agent, world) => {
     switch (agent.goal) {
         case "MAXIMIZE_PROFIT":
             return maximizeProfit(agent, world);
@@ -76,4 +75,4 @@ export function createTraderProposal(
         case "ACCUMULATE_FOOD":
             return accumulateFood(agent, world);
     }
-}
+};

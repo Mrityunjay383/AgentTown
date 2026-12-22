@@ -9,10 +9,9 @@ describe("decision history", () => {
 
         simulation.advanceTick([{
             action: {
-                type: "SELL_FOOD",
+                type: "SELL_TO_SYSTEM",
                 agentId: "agent-mira",
                 quantity: 2,
-                pricePerUnit: 2,
             },
             rationale: "Mira sells food to earn cash.",
         }]);
@@ -30,10 +29,9 @@ describe("decision history", () => {
 
         simulation.advanceTick([{
             action: {
-                type: "SELL_FOOD",
+                type: "SELL_TO_SYSTEM",
                 agentId: "agent-mira",
                 quantity: 2,
-                pricePerUnit: 2,
             },
             rationale: "Mira sells food to earn cash.",
         }]);

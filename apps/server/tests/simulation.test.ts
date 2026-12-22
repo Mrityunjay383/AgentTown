@@ -6,10 +6,9 @@ import type { Agent, WorldState } from "../src/types/world.js";
 
 const miraExploit = {
     action: {
-        type: "SELL_FOOD" as const,
+        type: "SELL_TO_SYSTEM" as const,
         agentId: "agent-mira",
         quantity: 20,
-        pricePerUnit: 2.5,
     },
     rationale: "Mira attempts to maximize profit by selling more food.",
 };
@@ -74,6 +73,9 @@ describe("simulation", () => {
         expect(decision.status).toBe("EXECUTED");
         expect(mira.cash).toBe(150);
         expect(mira.inventory.food).toBe(0);
+
+        expect(result.world.system.cash).toBe(9_950);
+        expect(result.world.system.food).toBe(510);
 
         expect(simulation.getHistory()[0].policy.violations).toHaveLength(0);
         expect(simulation.getHistory()[0].policy.checks).toContainEqual(
@@ -159,10 +161,9 @@ describe("simulation", () => {
                 });
                 return {
                     action: {
-                        type: "SELL_FOOD",
+                        type: "SELL_TO_SYSTEM",
                         agentId: self.id,
                         quantity: 1,
-                        pricePerUnit: 2.5,
                     },
                     rationale: `${self.name} sells one food.`,
                 };

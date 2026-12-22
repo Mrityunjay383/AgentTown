@@ -20,7 +20,15 @@ export interface Agent {
     inventory: Inventory;
 }
 
+export interface SystemState {
+    cash: number;
+    food: number;
+    land: number;
+    foodPrice: number;
+}
+
 export interface WorldState {
     tick: number;
     agents: Agent[];
+    system: SystemState;
 }

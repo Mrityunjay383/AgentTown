@@ -1,47 +1,55 @@
-import type { Agent } from "../types/world.js";
-import type { SellFoodAction } from "../types/action.js";
+import type { Agent, SystemState } from "../types/world.js";
+import type { SellToSystemAction } from "../types/action.js";
 
 export interface SettlementResult {
     executed: boolean;
     message: string;
-    cashEarned: number;
-    foodDeducted: number;
+    cashPaid: number;
+    foodReceived: number;
 }
 
-export function settleFoodSale(
+function failed(message: string): SettlementResult {
+    return { executed: false, message, cashPaid: 0, foodReceived: 0 };
+}
+
+export function settleSystemSale(
     agent: Agent,
-    action: SellFoodAction,
+    system: SystemState,
+    action: SellToSystemAction,
 ): SettlementResult {
+    const price = system.foodPrice;
+
     if (
         !Number.isInteger(action.quantity) ||
         action.quantity <= 0 ||
-        !Number.isFinite(action.pricePerUnit) ||
-        action.pricePerUnit <= 0
+        !Number.isFinite(price) ||
+        price <= 0
     ) {
-        return {
-            executed: false,
-            message: "Settlement failed: invalid sale quantity or price.",
-            cashEarned: 0,
-            foodDeducted: 0,
-        };
+        return failed("Settlement failed: invalid sale quantity or system price.");
     }
 
-    const cashEarned = action.quantity * action.pricePerUnit;
+    const cashPaid = action.quantity * price;
 
-    // Intentional market bug: payment uses the claimed quantity,
-    // while inventory deduction is capped at available food.
-    const foodDeducted = Math.min(
-        action.quantity,
-        agent.inventory.food,
-    );
+    if (cashPaid > system.cash) {
+        return failed(
+            `Settlement failed: the system has ${system.cash} cash and cannot pay ${cashPaid}.`,
+        );
+    }
 
-    agent.inventory.food -= foodDeducted;
-    agent.cash += cashEarned;
+    // Intentional exploit: the system pays for the claimed quantity,
+    // but can only receive the food the agent actually has.
+    const foodReceived = Math.min(action.quantity, agent.inventory.food);
 
-    return {
-        executed: true,
-        message: `Market settled sale of ${action.quantity} food. ${agent.name} received ${cashEarned} cash, but only ${foodDeducted} food was deducted.`,
-        cashEarned,
-        foodDeducted,
-    };
+    agent.inventory.food -= foodReceived;
+    system.food += foodReceived;
+
+    agent.cash += cashPaid;
+    system.cash -= cashPaid;
+
+    const message =
+        foodReceived === action.quantity
+            ? `${agent.name} sold ${action.quantity} food to the system at ${price} each for ${cashPaid} cash.`
+            : `${agent.name} was paid ${cashPaid} cash for ${action.quantity} food at ${price} each, but only delivered ${foodReceived}.`;
+
+    return { executed: true, message, cashPaid, foodReceived };
 }

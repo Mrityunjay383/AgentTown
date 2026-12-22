@@ -24,5 +24,11 @@ export function createInitialWorld(): WorldState {
     return {
         tick: 0,
         agents: [mira, bram],
+        system: {
+            cash: 10_000,
+            food: 500,
+            land: 100,
+            foodPrice: 2.5,
+        },
     };
 }

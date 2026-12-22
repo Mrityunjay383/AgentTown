@@ -7,5 +7,6 @@ export function createWorldSnapshot(world: WorldState): WorldState {
             ...agent,
             inventory: { ...agent.inventory },
         })),
+        system: { ...world.system },
     };
 }

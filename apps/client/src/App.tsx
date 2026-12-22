@@ -1,4 +1,5 @@
 import { AgentCard } from "./features/world/components/AgentCard";
+import { SystemCard } from "./features/world/components/SystemCard";
 import { DecisionHistory } from "./features/world/components/DecisionHistory";
 import { useWorld } from "./features/world/hooks/useWorld";
 import { useWorldHistory } from "./features/world/hooks/useWorldHistory";
@@ -108,6 +109,8 @@ function App() {
                                 This world has no agents.
                             </p>
                         )}
+
+                        {world && <SystemCard system={world.system} />}
 
                         <div className="h-[70vh] space-y-4 overflow-y-auto pr-2 [scrollbar-gutter:stable]">
                             {world?.agents.map((agent) => (

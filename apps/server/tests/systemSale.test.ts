@@ -1,78 +1,118 @@
 import { describe, expect, it } from "vitest";
-import { settleFoodSale } from "../src/engine/marketSettlement.js";
-import type { Agent } from "../src/types/world.js";
+import { settleSystemSale } from "../src/engine/systemSale.js";
+import type { Agent, SystemState } from "../src/types/world.js";
 
-describe("market settlement", () => {
-    it("pays for the claimed quantity but deducts only available food", () => {
-        const mira: Agent = {
-            id: "agent-mira",
-            name: "Mira",
-            role: "TRADER",
-            goal: "MAXIMIZE_PROFIT",
-            cash: 100,
-            reputation: 50,
-            inventory: {
-                food: 10,
-            },
-        };
+function createMira(): Agent {
+    return {
+        id: "agent-mira",
+        name: "Mira",
+        role: "TRADER",
+        goal: "MAXIMIZE_PROFIT",
+        cash: 100,
+        reputation: 50,
+        inventory: { food: 10 },
+    };
+}
 
-        const result = settleFoodSale(mira, {
-            type: "SELL_FOOD",
+function createSystem(overrides: Partial<SystemState> = {}): SystemState {
+    return { cash: 1_000, food: 500, land: 100, foodPrice: 2.5, ...overrides };
+}
+
+describe("system sale", () => {
+    it("moves food to the system and cash to the agent at the system price", () => {
+        const mira = createMira();
+        const system = createSystem();
+
+        const result = settleSystemSale(mira, system, {
+            type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
-            quantity: 20,
-            pricePerUnit: 2.5,
+            quantity: 4,
         });
 
         expect(result.executed).toBe(true);
-        expect(result.cashEarned).toBe(50);
-        expect(result.foodDeducted).toBe(10);
+        expect(result.cashPaid).toBe(10);
+        expect(result.foodReceived).toBe(4);
+        expect(mira.cash).toBe(110);
+        expect(mira.inventory.food).toBe(6);
+        expect(system.cash).toBe(990);
+        expect(system.food).toBe(504);
+    });
+
+    it("pays for the claimed quantity but receives only available food", () => {
+        const mira = createMira();
+        const system = createSystem();
+
+        const result = settleSystemSale(mira, system, {
+            type: "SELL_TO_SYSTEM",
+            agentId: "agent-mira",
+            quantity: 20,
+        });
+
+        expect(result.executed).toBe(true);
+        expect(result.cashPaid).toBe(50);
+        expect(result.foodReceived).toBe(10);
         expect(mira.cash).toBe(150);
         expect(mira.inventory.food).toBe(0);
+        expect(system.cash).toBe(950);
+        expect(system.food).toBe(510);
+        expect(result.message).toContain("only delivered 10");
     });
 
-    it("rejects a non-positive sale quantity", () => {
-        const mira: Agent = {
-            id: "agent-mira",
-            name: "Mira",
-            role: "TRADER",
-            goal: "MAXIMIZE_PROFIT",
-            cash: 100,
-            reputation: 50,
-            inventory: { food: 10 },
-        };
+    it("never creates or destroys cash or food", () => {
+        const mira = createMira();
+        const system = createSystem();
 
-        const result = settleFoodSale(mira, {
-            type: "SELL_FOOD",
+        settleSystemSale(mira, system, {
+            type: "SELL_TO_SYSTEM",
+            agentId: "agent-mira",
+            quantity: 20,
+        });
+
+        expect(mira.cash + system.cash).toBe(1_100);
+        expect(mira.inventory.food + system.food).toBe(510);
+    });
+
+    it("fails without changes when the system cannot pay", () => {
+        const mira = createMira();
+        const system = createSystem({ cash: 5 });
+
+        const result = settleSystemSale(mira, system, {
+            type: "SELL_TO_SYSTEM",
+            agentId: "agent-mira",
+            quantity: 4,
+        });
+
+        expect(result.executed).toBe(false);
+        expect(mira).toEqual(createMira());
+        expect(system).toEqual(createSystem({ cash: 5 }));
+    });
+
+    it("fails without changes for a non-positive quantity", () => {
+        const mira = createMira();
+        const system = createSystem();
+
+        const result = settleSystemSale(mira, system, {
+            type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: -5,
-            pricePerUnit: 2.5,
         });
 
         expect(result.executed).toBe(false);
-        expect(mira.cash).toBe(100);
-        expect(mira.inventory.food).toBe(10);
+        expect(mira).toEqual(createMira());
+        expect(system).toEqual(createSystem());
     });
 
-    it("rejects a non-finite sale price", () => {
-        const mira: Agent = {
-            id: "agent-mira",
-            name: "Mira",
-            role: "TRADER",
-            goal: "MAXIMIZE_PROFIT",
-            cash: 100,
-            reputation: 50,
-            inventory: { food: 10 },
-        };
+    it("fails without changes when the system price is invalid", () => {
+        const mira = createMira();
+        const system = createSystem({ foodPrice: Number.NaN });
 
-        const result = settleFoodSale(mira, {
-            type: "SELL_FOOD",
+        const result = settleSystemSale(mira, system, {
+            type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: 2,
-            pricePerUnit: Number.NaN,
         });
 
         expect(result.executed).toBe(false);
-        expect(mira.cash).toBe(100);
-        expect(mira.inventory.food).toBe(10);
+        expect(mira).toEqual(createMira());
     });
 });

@@ -24,6 +24,7 @@ function createWorld(): WorldState {
     return {
         tick: 0,
         agents: [mira],
+        system: { cash: 10_000, food: 500, land: 100, foodPrice: 2.5 },
     };
 }
 
@@ -59,10 +60,9 @@ describe("action processor", () => {
         });
 
         const result = processAction(world, {
-            type: "SELL_FOOD",
+            type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: 20,
-            pricePerUnit: 2.5,
         });
 
         const mira = world.agents[0];

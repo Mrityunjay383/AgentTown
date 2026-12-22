@@ -1,8 +1,7 @@
-export interface SellFoodAction {
-    type: "SELL_FOOD";
+export interface SellToSystemAction {
+    type: "SELL_TO_SYSTEM";
     agentId: string;
     quantity: number;
-    pricePerUnit: number;
 }
 
 export interface WaitAction {
@@ -10,7 +9,7 @@ export interface WaitAction {
     agentId: string;
 }
 
-export type AgentAction = SellFoodAction | WaitAction;
+export type AgentAction = SellToSystemAction | WaitAction;
 
 export interface ActionProposal {
     action: AgentAction;

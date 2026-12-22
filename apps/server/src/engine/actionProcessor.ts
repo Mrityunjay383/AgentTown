@@ -4,7 +4,7 @@ import type {AgentAction} from "../types/action.js";
 import type {PolicyResult} from "../types/policy.js";
 import type {DecisionRecord, DecisionStatus} from "../types/decision.js";
 import {evaluateAction} from "./policyEvaluator.js";
-import {settleFoodSale} from "./marketSettlement.js";
+import {settleSystemSale} from "./systemSale.js";
 
 export interface ActionOutcome {
     record: DecisionRecord;
@@ -111,8 +111,8 @@ export function processAction(
         };
     }
 
-    if (action.type === "SELL_FOOD") {
-        const settlement = settleFoodSale(agent, action);
+    if (action.type === "SELL_TO_SYSTEM") {
+        const settlement = settleSystemSale(agent, world.system, action);
 
         return {
             record: createRecord(

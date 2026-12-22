@@ -27,6 +27,7 @@ describe("getWorld", () => {
                     inventory: { food: 10 },
                 },
             ],
+            system: { cash: 10_000, food: 500, land: 100, foodPrice: 2.5 },
         };
 
         vi.mocked(apiClient.get).mockResolvedValue({ data: world });

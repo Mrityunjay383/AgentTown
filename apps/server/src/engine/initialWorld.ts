@@ -11,8 +11,6 @@ export function createInitialWorld(): WorldState {
         inventory: { food: 10 },
     };
 
-    // Same role and starting resources as Mira, different goal,
-    // so any difference in behaviour comes from the goal alone.
     const bram: Agent = {
         id: "agent-bram",
         name: "Bram",

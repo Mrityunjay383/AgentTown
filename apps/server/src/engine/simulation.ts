@@ -11,8 +11,6 @@ export interface TickResult {
     decisions: DecisionRecord[];
 }
 
-// Plain string comparison, so the order never depends on the
-// machine's locale settings.
 function byAgentId(a: ActionProposal, b: ActionProposal): number {
     const left = a.action.agentId;
     const right = b.action.agentId;
@@ -48,8 +46,6 @@ export class Simulation {
         return this.advanceTick(proposals);
     }
 
-    // Resolve step only: applies proposals that were already decided.
-    // Tests call this directly to feed in exact proposals.
     advanceTick(proposals: ActionProposal[] = []): TickResult {
         this.world.tick += 1;
 

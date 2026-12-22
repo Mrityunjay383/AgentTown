@@ -11,8 +11,35 @@ export function createInitialWorld(): WorldState {
         inventory: { food: 10 },
     };
 
+    const bram: Agent = {
+        id: "agent-bram",
+        name: "Bram",
+        role: "TRADER",
+        goal: "MAINTAIN_REPUTATION",
+        cash: 100,
+        reputation: 50,
+        inventory: { food: 10 },
+    };
+
+    const cora: Agent = {
+        id: "agent-cora",
+        name: "Cora",
+        role: "TRADER",
+        goal: "ACCUMULATE_FOOD",
+        cash: 100,
+        reputation: 50,
+        inventory: { food: 10 },
+    };
+
     return {
         tick: 0,
-        agents: [mira],
+        agents: [mira, bram, cora],
+        system: {
+            cash: 10_000,
+            food: 500,
+            land: 100,
+            buysFoodAt: 2.5,
+            sellsFoodAt: 3,
+        },
     };
 }

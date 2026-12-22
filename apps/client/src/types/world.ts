@@ -10,7 +10,16 @@ export type Agent = {
     };
 };
 
+export type SystemState = {
+    cash: number;
+    food: number;
+    land: number;
+    buysFoodAt: number;
+    sellsFoodAt: number;
+};
+
 export type WorldState = {
     tick: number;
     agents: Agent[];
+    system: SystemState;
 };

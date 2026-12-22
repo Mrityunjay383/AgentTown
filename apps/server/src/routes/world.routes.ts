@@ -15,9 +15,7 @@ router.get("/history", (_req, res) => {
 });
 
 router.post("/tick", (_req, res) => {
-    const result = simulation.advanceMiraTick();
-
-    res.json(result);
+    res.json(simulation.runTick());
 });
 
 export default router;

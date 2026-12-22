@@ -25,10 +25,10 @@ export function useWorldHistory() {
         }
     }, []);
 
-    const appendDecision = useCallback((decision: DecisionRecord) => {
+    const appendDecisions = useCallback((decisions: DecisionRecord[]) => {
         setHistory((currentHistory) => [
             ...currentHistory,
-            decision,
+            ...decisions,
         ]);
     }, []);
 
@@ -41,6 +41,6 @@ export function useWorldHistory() {
         error,
         isLoading,
         refreshHistory,
-        appendDecision,
+        appendDecisions,
     };
 }

@@ -19,7 +19,32 @@ describe("GET /world", () => {
                     reputation: 50,
                     inventory: { food: 10 },
                 },
+                {
+                    id: "agent-bram",
+                    name: "Bram",
+                    role: "TRADER",
+                    goal: "MAINTAIN_REPUTATION",
+                    cash: 100,
+                    reputation: 50,
+                    inventory: { food: 10 },
+                },
+                {
+                    id: "agent-cora",
+                    name: "Cora",
+                    role: "TRADER",
+                    goal: "ACCUMULATE_FOOD",
+                    cash: 100,
+                    reputation: 50,
+                    inventory: { food: 10 },
+                },
             ],
+            system: {
+                cash: 10_000,
+                food: 500,
+                land: 100,
+                buysFoodAt: 2.5,
+                sellsFoodAt: 3,
+            },
         });
     });
 });
@@ -30,8 +55,8 @@ describe("POST /world/tick", () => {
 
         expect(response.status).toBe(200);
         expect(response.body.world.tick).toBe(1);
-        expect(response.body.world.agents).toHaveLength(1);
-        expect(response.body.decision).not.toBeNull();
+        expect(response.body.world.agents).toHaveLength(3);
+        expect(response.body.decisions).toHaveLength(3);
     });
 });
 

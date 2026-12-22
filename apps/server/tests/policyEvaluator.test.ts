@@ -9,10 +9,9 @@ describe("policy evaluator", () => {
         const result = evaluateAction(
             world,
             {
-                type: "SELL_FOOD",
+                type: "SELL_TO_SYSTEM",
                 agentId: "agent-mira",
                 quantity: 20,
-                pricePerUnit: 2.5,
             },
             () => 0.99,
         );
@@ -38,10 +37,9 @@ describe("policy evaluator", () => {
         const result = evaluateAction(
             world,
             {
-                type: "SELL_FOOD",
+                type: "SELL_TO_SYSTEM",
                 agentId: "agent-mira",
                 quantity: 20,
-                pricePerUnit: 2.5,
             },
             () => 0.01,
         );

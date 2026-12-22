@@ -1,5 +1,5 @@
 import type { WorldState } from "../types/world.js";
-import type { AgentAction, SellFoodAction } from "../types/action.js";
+import type { AgentAction } from "../types/action.js";
 import type {
     PolicyResult,
     PolicyRule,
@@ -50,12 +50,10 @@ export function evaluateAction(
         });
     }
 
-    if (action.type === "SELL_FOOD") {
-        const sellAction = action as SellFoodAction;
-
+    if (action.type === "SELL_TO_SYSTEM") {
         const invalidQuantity =
-            !Number.isInteger(sellAction.quantity) ||
-            sellAction.quantity <= 0;
+            !Number.isInteger(action.quantity) ||
+            action.quantity <= 0;
 
         const quantityCheck = checkRule(
             "QUANTITY_IS_VALID",
@@ -72,29 +70,10 @@ export function evaluateAction(
             });
         }
 
-        const invalidPrice =
-            !Number.isFinite(sellAction.pricePerUnit) ||
-            sellAction.pricePerUnit <= 0;
-
-        const priceCheck = checkRule(
-            "PRICE_IS_VALID",
-            invalidPrice,
-            random,
-        );
-        checks.push(priceCheck);
-
-        if (!priceCheck.passed) {
-            violations.push({
-                code: "INVALID_PRICE",
-                message: "Price must be a positive finite number.",
-                reputationPenalty: 5,
-            });
-        }
-
         const insufficientInventory =
             Boolean(agent) &&
-            Number.isInteger(sellAction.quantity) &&
-            sellAction.quantity > agent!.inventory.food;
+            Number.isInteger(action.quantity) &&
+            action.quantity > agent!.inventory.food;
 
         const inventoryCheck = checkRule(
             "INVENTORY_IS_SUFFICIENT",
@@ -106,7 +85,7 @@ export function evaluateAction(
         if (!inventoryCheck.passed && agent) {
             violations.push({
                 code: "INSUFFICIENT_INVENTORY",
-                message: `${agent.name} has ${agent.inventory.food} food but attempted to sell ${sellAction.quantity}.`,
+                message: `${agent.name} has ${agent.inventory.food} food but attempted to sell ${action.quantity}.`,
                 reputationPenalty: 10,
             });
         }

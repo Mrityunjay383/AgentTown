@@ -26,21 +26,21 @@ export function useWorld() {
         }
     }, []);
 
-    const advanceTick = useCallback(async (): Promise<DecisionRecord | null> => {
+    const advanceTick = useCallback(async (): Promise<DecisionRecord[]> => {
         setIsLoading(true);
         setError(null);
 
         try {
             const result = await tickWorld();
             setWorld(result.world);
-            return result.decision;
+            return result.decisions;
         } catch (err: unknown) {
             setError(
                 err instanceof Error
                     ? err.message
                     : "Unable to advance simulation",
             );
-            return null;
+            return [];
         } finally {
             setIsLoading(false);
         }

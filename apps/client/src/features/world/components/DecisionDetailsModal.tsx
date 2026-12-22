@@ -28,9 +28,11 @@ export function DecisionDetailsModal({
     const policy = decision.policy as PolicyEvaluation;
 
     const actionDescription =
-        action.type === "SELL_FOOD"
-            ? `Sell ${String(action.quantity ?? "—")} food units at ${String(action.pricePerUnit ?? "—")} cash per unit`
-            : action.type.replaceAll("_", " ");
+        action.type === "SELL_TO_SYSTEM"
+            ? `Sell ${String(action.quantity ?? "—")} food units to the system`
+            : action.type === "BUY_FROM_SYSTEM"
+                ? `Buy ${String(action.quantity ?? "—")} food units from the system`
+                : action.type.replaceAll("_", " ");
 
     const statusStyles: Record<string, string> = {
         EXECUTED:

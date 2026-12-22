@@ -1,14 +1,20 @@
 import type { ActionProposal } from "../types/action.js";
-import { createWorldSnapshot } from "./worldSnapshot.js";
 import type { DecisionRecord } from "../types/decision.js";
 import type { WorldState } from "../types/world.js";
+import { createWorldSnapshot } from "./worldSnapshot.js";
 import { processAction } from "./actionProcessor.js";
 import { DecisionHistory } from "./decisionHistory.js";
-import { createMiraProposal } from "../agents/mira.js";
+import { defaultBrains, type BrainRegistry } from "../agents/brains.js";
 
 export interface TickResult {
     world: WorldState;
-    decision: DecisionRecord | null;
+    decisions: DecisionRecord[];
+}
+
+function byAgentId(a: ActionProposal, b: ActionProposal): number {
+    const left = a.action.agentId;
+    const right = b.action.agentId;
+    return left < right ? -1 : left > right ? 1 : 0;
 }
 
 export class Simulation {
@@ -17,29 +23,46 @@ export class Simulation {
     constructor(
         private readonly world: WorldState,
         private readonly random: () => number = Math.random,
+        private readonly brains: BrainRegistry = defaultBrains,
     ) {}
 
-    advanceTick(proposal?: ActionProposal): TickResult {
-        this.world.tick += 1;
+    // One full multi-agent tick:
+    //   1. Observe: take one snapshot of the world.
+    //   2. Decide: every agent with a brain proposes an action
+    //      from that same snapshot.
+    //   3. Resolve: the engine applies the proposals in a fixed order.
+    runTick(): TickResult {
+        const observation = createWorldSnapshot(this.world);
+        const proposals: ActionProposal[] = [];
 
-        if (!proposal) {
-            return {
-                world: this.world,
-                decision: null,
-            };
+        for (const agent of observation.agents) {
+            const brain = this.brains[agent.role];
+
+            if (brain) {
+                proposals.push(brain(agent, observation));
+            }
         }
 
-        const outcome = processAction(
-            this.world,
-            proposal.action,
-            this.random,
-            proposal.rationale,
-        );
-        this.history.add(outcome.record);
+        return this.advanceTick(proposals);
+    }
+
+    advanceTick(proposals: ActionProposal[] = []): TickResult {
+        this.world.tick += 1;
+
+        const decisions = [...proposals].sort(byAgentId).map((proposal) => {
+            const outcome = processAction(
+                this.world,
+                proposal.action,
+                this.random,
+                proposal.rationale,
+            );
+            this.history.add(outcome.record);
+            return outcome.record;
+        });
 
         return {
-            world: this.world,
-            decision: outcome.record,
+            world: createWorldSnapshot(this.world),
+            decisions,
         };
     }
 
@@ -57,17 +80,5 @@ export class Simulation {
 
     getCurrentTick(): number {
         return this.world.tick;
-    }
-
-    advanceMiraTick(): TickResult {
-        const mira = this.world.agents.find(
-            (agent) => agent.id === "agent-mira",
-        );
-
-        if (!mira) {
-            return this.advanceTick();
-        }
-
-        return this.advanceTick(createMiraProposal(mira));
     }
 }

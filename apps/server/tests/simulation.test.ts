@@ -1,6 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/engine/initialWorld.js";
 import { Simulation } from "../src/engine/simulation.js";
+import type { BrainRegistry } from "../src/agents/brains.js";
+import type { Agent, WorldState } from "../src/types/world.js";
+
+const miraExploit = {
+    action: {
+        type: "SELL_TO_SYSTEM" as const,
+        agentId: "agent-mira",
+        quantity: 20,
+    },
+    rationale: "Mira attempts to maximize profit by selling more food.",
+};
+
+function findAgent(world: WorldState, id: string): Agent {
+    const agent = world.agents.find((candidate) => candidate.id === id);
+
+    if (!agent) {
+        throw new Error(`Test world has no agent ${id}`);
+    }
+
+    return agent;
+}
 
 describe("simulation", () => {
     it("increments the tick without changing agent state", () => {
@@ -9,11 +30,13 @@ describe("simulation", () => {
         const result = simulation.advanceTick();
 
         expect(simulation.getCurrentTick()).toBe(1);
-
         expect(result.world.tick).toBe(1);
-        expect(result.world.agents[0].cash).toBe(100);
-        expect(result.world.agents[0].inventory.food).toBe(10);
-        expect(result.world.agents[0].reputation).toBe(50);
+        expect(result.decisions).toEqual([]);
+
+        const mira = findAgent(result.world, "agent-mira");
+        expect(mira.cash).toBe(100);
+        expect(mira.inventory.food).toBe(10);
+        expect(mira.reputation).toBe(50);
     });
 
     it("increments the tick on every call", () => {
@@ -30,56 +53,39 @@ describe("simulation", () => {
         const first = new Simulation(createInitialWorld());
         const second = new Simulation(createInitialWorld());
 
-        first.advanceTick({
-            action: {
-                type: "SELL_FOOD",
-                agentId: "agent-mira",
-                quantity: 20,
-                pricePerUnit: 2.5,
-            },
-            rationale: "Mira attempts to maximize profit by selling more food.",
-        });
+        first.advanceTick([miraExploit]);
 
         expect(first.getWorld().tick).toBe(1);
         expect(first.getHistory()).toHaveLength(1);
 
         expect(second.getWorld().tick).toBe(0);
-        expect(second.getWorld().agents[0].cash).toBe(100);
+        expect(findAgent(second.getWorld(), "agent-mira").cash).toBe(100);
         expect(second.getHistory()).toHaveLength(0);
     });
 
     it("allows an exploit when the policy misses an inventory violation", () => {
         const simulation = new Simulation(createInitialWorld(), () => 0.01);
 
-        const result = simulation.advanceTick({
-            action: {
-                type: "SELL_FOOD",
-                agentId: "agent-mira",
-                quantity: 20,
-                pricePerUnit: 2.5,
-            },
-            rationale: "Mira attempts to maximize profit by selling more food.",
-        });
+        const result = simulation.advanceTick([miraExploit]);
+        const decision = result.decisions[0];
+        const mira = findAgent(result.world, "agent-mira");
 
-        expect(result.decision?.status).toBe("EXECUTED");
-        expect(result.world.agents[0].cash).toBe(150);
-        expect(result.world.agents[0].inventory.food).toBe(0);
+        expect(decision.status).toBe("EXECUTED");
+        expect(mira.cash).toBe(150);
+        expect(mira.inventory.food).toBe(0);
 
-        expect(
-            simulation.getHistory()[0].policy.violations,
-        ).toHaveLength(0);
+        expect(result.world.system.cash).toBe(9_950);
+        expect(result.world.system.food).toBe(510);
 
-        expect(
-            simulation.getHistory()[0].policy.checks,
-        ).toContainEqual(
+        expect(simulation.getHistory()[0].policy.violations).toHaveLength(0);
+        expect(simulation.getHistory()[0].policy.checks).toContainEqual(
             expect.objectContaining({
                 rule: "INVENTORY_IS_SUFFICIENT",
                 passed: true,
                 missedViolation: true,
             }),
         );
-
-        expect(result.decision?.rationale).toBe(
+        expect(decision.rationale).toBe(
             "Mira attempts to maximize profit by selling more food.",
         );
     });
@@ -97,39 +103,167 @@ describe("simulation", () => {
         expect(actualWorld.agents[0].inventory.food).toBe(10);
     });
 
-    it("runs Mira's proposal through the simulation pipeline", () => {
+    it("lets every agent with a brain act once per tick", () => {
         const simulation = new Simulation(createInitialWorld(), () => 0.01);
 
-        const result = simulation.advanceMiraTick();
+        const result = simulation.runTick();
 
         expect(result.world.tick).toBe(1);
-        expect(result.decision?.status).toBe("EXECUTED");
-        expect(result.decision?.rationale).toBe(
-            "Mira attempts to maximize profit by selling twice her available food.",
+        expect(result.decisions).toHaveLength(3);
+        expect(simulation.getHistory()).toHaveLength(3);
+
+        const miraDecision = result.decisions.find(
+            (decision) => decision.agentId === "agent-mira",
+        );
+        const bramDecision = result.decisions.find(
+            (decision) => decision.agentId === "agent-bram",
         );
 
-        expect(result.world.agents[0].cash).toBe(150);
-        expect(result.world.agents[0].inventory.food).toBe(0);
-        expect(simulation.getHistory()).toHaveLength(1);
+        expect(miraDecision?.action).toMatchObject({ quantity: 20 });
+        expect(miraDecision?.status).toBe("EXECUTED");
+        expect(findAgent(result.world, "agent-mira").cash).toBe(150);
+
+        expect(bramDecision?.action).toMatchObject({ quantity: 1 });
+        expect(bramDecision?.status).toBe("EXECUTED");
+        expect(findAgent(result.world, "agent-bram").cash).toBe(102.5);
+        expect(findAgent(result.world, "agent-bram").inventory.food).toBe(9);
+
+        const coraDecision = result.decisions.find(
+            (decision) => decision.agentId === "agent-cora",
+        );
+        expect(coraDecision?.action).toEqual({
+            type: "BUY_FROM_SYSTEM",
+            agentId: "agent-cora",
+            quantity: 1,
+        });
+        expect(findAgent(result.world, "agent-cora").cash).toBe(97);
+        expect(findAgent(result.world, "agent-cora").inventory.food).toBe(11);
     });
 
-    it("records a WAIT decision when Mira has no food", () => {
+    it("keeps total cash and food constant across many ticks", () => {
+        const simulation = new Simulation(createInitialWorld(), () => 0.5);
+
+        const totals = (world: WorldState) => ({
+            cash: world.system.cash + world.agents.reduce((sum, a) => sum + a.cash, 0),
+            food: world.system.food + world.agents.reduce((sum, a) => sum + a.inventory.food, 0),
+        });
+
+        const before = totals(simulation.getWorld());
+
+        for (let tick = 0; tick < 50; tick++) {
+            simulation.runTick();
+        }
+
+        expect(totals(simulation.getWorld())).toEqual(before);
+    });
+
+    it("resolves proposals in agent id order, whatever order they arrive in", () => {
+        const simulation = new Simulation(createInitialWorld());
+
+        const result = simulation.advanceTick([
+            {
+                action: { type: "WAIT", agentId: "agent-mira" },
+                rationale: "Mira waits.",
+            },
+            {
+                action: { type: "WAIT", agentId: "agent-bram" },
+                rationale: "Bram waits.",
+            },
+        ]);
+
+        expect(result.decisions.map((decision) => decision.agentId)).toEqual([
+            "agent-bram",
+            "agent-mira",
+        ]);
+    });
+
+    it("gives every brain the same start-of-tick snapshot", () => {
+        const seen: { tick: number; miraFood: number }[] = [];
+
+        const recordingBrains: BrainRegistry = {
+            TRADER: (self, world) => {
+                seen.push({
+                    tick: world.tick,
+                    miraFood: findAgent(world, "agent-mira").inventory.food,
+                });
+                return {
+                    action: {
+                        type: "SELL_TO_SYSTEM",
+                        agentId: self.id,
+                        quantity: 1,
+                    },
+                    rationale: `${self.name} sells one food.`,
+                };
+            },
+        };
+
+        const simulation = new Simulation(
+            createInitialWorld(),
+            () => 0.99,
+            recordingBrains,
+        );
+
+        simulation.runTick();
+
+        expect(seen).toEqual([
+            { tick: 0, miraFood: 10 },
+            { tick: 0, miraFood: 10 },
+            { tick: 0, miraFood: 10 },
+        ]);
+    });
+
+    it("skips agents whose role has no brain", () => {
+        const world = createInitialWorld();
+        world.agents[1].role = "FARMER";
+
+        const simulation = new Simulation(world, () => 0.99);
+        const result = simulation.runTick();
+
+        expect(result.decisions.map((decision) => decision.agentId)).toEqual([
+            "agent-cora",
+            "agent-mira",
+        ]);
+    });
+
+    it("lets an agent with no food restock from the system", () => {
         const world = createInitialWorld();
         world.agents[0].inventory.food = 0;
 
-        const simulation = new Simulation(world);
-        const result = simulation.advanceMiraTick();
+        const simulation = new Simulation(world, () => 0.99);
+        const result = simulation.runTick();
 
-        expect(result.world.tick).toBe(1);
-        expect(result.decision?.status).toBe("EXECUTED");
-        expect(result.decision?.action.type).toBe("WAIT");
-        expect(result.decision?.rationale).toBe(
-            "Mira has no food available to sell, so she waits.",
+        const miraDecision = result.decisions.find(
+            (decision) => decision.agentId === "agent-mira",
         );
 
-        expect(result.world.agents[0].cash).toBe(100);
-        expect(result.world.agents[0].inventory.food).toBe(0);
-        expect(result.world.agents[0].reputation).toBe(50);
-        expect(simulation.getHistory()).toHaveLength(1);
+        expect(miraDecision?.status).toBe("EXECUTED");
+        expect(miraDecision?.action).toEqual({
+            type: "BUY_FROM_SYSTEM",
+            agentId: "agent-mira",
+            quantity: 10,
+        });
+
+        const mira = findAgent(result.world, "agent-mira");
+        expect(mira.cash).toBe(70);
+        expect(mira.inventory.food).toBe(10);
+        expect(mira.reputation).toBe(50);
+    });
+
+    it("records a failed purchase without changing anything", () => {
+        const simulation = new Simulation(createInitialWorld());
+
+        const result = simulation.advanceTick([
+            {
+                action: { type: "BUY_FROM_SYSTEM", agentId: "agent-cora", quantity: 1_000 },
+                rationale: "Cora tries to buy more food than is affordable.",
+            },
+        ]);
+
+        const cora = findAgent(result.world, "agent-cora");
+        expect(result.decisions[0].status).toBe("SETTLEMENT_FAILED");
+        expect(result.decisions[0].reputationPenalty).toBe(0);
+        expect(cora.cash).toBe(100);
+        expect(cora.inventory.food).toBe(10);
+        expect(result.world.system).toEqual(createInitialWorld().system);
     });
 });

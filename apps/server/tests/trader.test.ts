@@ -25,7 +25,7 @@ describe("trader brain", () => {
                 quantity: 20,
             });
             expect(proposal.rationale).toBe(
-                "Mira attempts to maximize profit by selling double the food in inventory to the system at 2.5 each.",
+                "Mira attempts to maximize profit by selling double the food in inventory to the system at 3 each.",
             );
         });
 
@@ -81,7 +81,7 @@ describe("trader brain", () => {
 
             expect(proposal.action.type).toBe("WAIT");
             expect(proposal.rationale).toBe(
-                "Mira has no food and will not buy at 3 to sell at 2.5, so waits.",
+                "Mira has no food, and buying from the system at 3 to sell back at 3 would not make a profit, so waits.",
             );
         });
     });

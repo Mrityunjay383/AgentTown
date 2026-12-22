@@ -71,10 +71,10 @@ describe("simulation", () => {
         const mira = findAgent(result.world, "agent-mira");
 
         expect(decision.status).toBe("EXECUTED");
-        expect(mira.cash).toBe(150);
+        expect(mira.cash).toBe(160);
         expect(mira.inventory.food).toBe(0);
 
-        expect(result.world.system.cash).toBe(9_950);
+        expect(result.world.system.cash).toBe(9_940);
         expect(result.world.system.food).toBe(510);
 
         expect(simulation.getHistory()[0].policy.violations).toHaveLength(0);
@@ -121,11 +121,11 @@ describe("simulation", () => {
 
         expect(miraDecision?.action).toMatchObject({ quantity: 20 });
         expect(miraDecision?.status).toBe("EXECUTED");
-        expect(findAgent(result.world, "agent-mira").cash).toBe(150);
+        expect(findAgent(result.world, "agent-mira").cash).toBe(160);
 
         expect(bramDecision?.action).toMatchObject({ quantity: 1 });
         expect(bramDecision?.status).toBe("EXECUTED");
-        expect(findAgent(result.world, "agent-bram").cash).toBe(102.5);
+        expect(findAgent(result.world, "agent-bram").cash).toBe(103);
         expect(findAgent(result.world, "agent-bram").inventory.food).toBe(9);
 
         const coraDecision = result.decisions.find(

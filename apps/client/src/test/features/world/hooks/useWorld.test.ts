@@ -27,7 +27,7 @@ describe("useWorld", () => {
                     inventory: { food: 10 },
                 },
             ],
-            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3 },
+            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 3, sellsFoodAt: 3 },
         };
 
         vi.mocked(getWorld).mockResolvedValue(world);
@@ -60,13 +60,13 @@ describe("useWorld", () => {
         const initialWorld = {
             tick: 0,
             agents: [],
-            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3 },
+            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 3, sellsFoodAt: 3 },
         };
 
         const updatedWorld = {
             tick: 1,
             agents: [],
-            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3 },
+            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 3, sellsFoodAt: 3 },
         };
 
         vi.mocked(getWorld)

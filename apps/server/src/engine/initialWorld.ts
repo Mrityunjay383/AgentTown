@@ -38,7 +38,7 @@ export function createInitialWorld(): WorldState {
             cash: 10_000,
             food: 500,
             land: 100,
-            buysFoodAt: 2.5,
+            buysFoodAt: 3,
             sellsFoodAt: 3,
         },
     };

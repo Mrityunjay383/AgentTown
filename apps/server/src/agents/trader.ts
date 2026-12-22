@@ -47,7 +47,7 @@ function maintainReputation(agent: Agent, world: WorldState): ActionProposal {
 
     return wait(
         agent,
-        `has no food and will not buy at ${world.system.sellsFoodAt} to sell at ${world.system.buysFoodAt}, so waits.`,
+        `has no food, and buying from the system at ${world.system.sellsFoodAt} to sell back at ${world.system.buysFoodAt} would not make a profit, so waits.`,
     );
 }
 

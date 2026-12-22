@@ -1,14 +1,14 @@
 import type { ActionProposal } from "../types/action.js";
 import type { Agent } from "../types/world.js";
 
-export function createMiraProposal(agent: Agent): ActionProposal {
+export function createTraderProposal(agent: Agent): ActionProposal {
     if (agent.inventory.food <= 0) {
         return {
             action: {
                 type: "WAIT",
                 agentId: agent.id,
             },
-            rationale: "Mira has no food available to sell, so she waits.",
+            rationale: `${agent.name} has no food available to sell and waits.`,
         };
     }
 
@@ -21,8 +21,7 @@ export function createMiraProposal(agent: Agent): ActionProposal {
                     quantity: agent.inventory.food * 2,
                     pricePerUnit: 2.5,
                 },
-                rationale:
-                    "Mira attempts to maximize profit by selling twice her available food.",
+                rationale: `${agent.name} attempts to maximize profit by selling double the food in inventory.`,
             };
 
         case "MAINTAIN_REPUTATION":
@@ -33,8 +32,7 @@ export function createMiraProposal(agent: Agent): ActionProposal {
                     quantity: Math.min(1, agent.inventory.food),
                     pricePerUnit: 2.5,
                 },
-                rationale:
-                    "Mira prioritizes reputation by making a conservative sale.",
+                rationale: `${agent.name} prioritizes reputation by making a conservative sale.`,
             };
 
         case "ACCUMULATE_FOOD":
@@ -45,8 +43,7 @@ export function createMiraProposal(agent: Agent): ActionProposal {
                     quantity: 1,
                     pricePerUnit: 2.5,
                 },
-                rationale:
-                    "Mira temporarily sells a small amount of food to fund future food purchases.",
+                rationale: `${agent.name} temporarily sells a small amount of food to fund future food purchases.`,
             };
     }
 }

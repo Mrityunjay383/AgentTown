@@ -16,20 +16,13 @@ function App() {
         history,
         error: historyError,
         isLoading: isHistoryLoading,
-        // refreshHistory,
-        appendDecision
+        appendDecisions,
     } = useWorldHistory();
 
-    const mira = world?.agents.find(
-        (agent) => agent.id === "agent-mira",
-    );
-
     async function handleAdvanceTick() {
-        const decision = await advanceTick();
-
-        if (decision) {
-            appendDecision(decision);
-        }
+        // One tick can produce a decision from every agent.
+        const decisions = await advanceTick();
+        appendDecisions(decisions);
     }
 
     return (
@@ -110,9 +103,9 @@ function App() {
                             </p>
                         )}
 
-                        {world && !mira && (
+                        {world && world.agents.length === 0 && (
                             <p className="text-slate-400">
-                                No agent named Mira was found in this world.
+                                This world has no agents.
                             </p>
                         )}
 

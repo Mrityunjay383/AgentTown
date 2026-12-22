@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/engine/initialWorld.js";
-import { createMiraProposal } from "../src/agents/mira.js";
+import { createTraderProposal } from "../src/agents/trader.js";
 
-describe("Mira agent", () => {
+describe("trader brain", () => {
     it("proposes selling twice her available food to maximize profit", () => {
         const world = createInitialWorld();
         const mira = world.agents[0];
 
-        const proposal = createMiraProposal(mira);
+        const proposal = createTraderProposal(mira);
 
         expect(proposal.action).toEqual({
             type: "SELL_FOOD",
@@ -17,7 +17,7 @@ describe("Mira agent", () => {
         });
 
         expect(proposal.rationale).toBe(
-            "Mira attempts to maximize profit by selling twice her available food.",
+            "Mira attempts to maximize profit by selling double the food in inventory.",
         );
 
         // Proposing an action must not mutate the agent.
@@ -31,7 +31,7 @@ describe("Mira agent", () => {
 
         mira.goal = "MAINTAIN_REPUTATION";
 
-        const proposal = createMiraProposal(mira);
+        const proposal = createTraderProposal(mira);
 
         expect(proposal.action).toEqual({
             type: "SELL_FOOD",
@@ -54,7 +54,7 @@ describe("Mira agent", () => {
 
         mira.goal = "ACCUMULATE_FOOD";
 
-        const proposal = createMiraProposal(mira);
+        const proposal = createTraderProposal(mira);
 
         expect(proposal.action).toEqual({
             type: "SELL_FOOD",
@@ -77,7 +77,7 @@ describe("Mira agent", () => {
 
         mira.inventory.food = 0;
 
-        const proposal = createMiraProposal(mira);
+        const proposal = createTraderProposal(mira);
 
         expect(proposal.action).toEqual({
             type: "WAIT",
@@ -85,7 +85,7 @@ describe("Mira agent", () => {
         })
 
         expect(proposal.rationale).toBe(
-            "Mira has no food available to sell, so she waits.",
+            "Mira has no food available to sell and waits.",
         );
 
         expect(mira.cash).toBe(100);

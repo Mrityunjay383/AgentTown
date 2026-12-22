@@ -9,7 +9,7 @@ export async function getWorld(): Promise<WorldState> {
 
 export type TickResult = {
     world: WorldState;
-    decision: DecisionRecord | null;
+    decisions: DecisionRecord[];
 };
 
 export async function tickWorld(): Promise<TickResult> {

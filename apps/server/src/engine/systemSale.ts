@@ -17,7 +17,7 @@ export function settleSystemSale(
     system: SystemState,
     action: SellToSystemAction,
 ): SettlementResult {
-    const price = system.foodPrice;
+    const price = system.buysFoodAt;
 
     if (
         !Number.isInteger(action.quantity) ||

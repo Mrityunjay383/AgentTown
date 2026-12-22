@@ -30,7 +30,9 @@ export function DecisionDetailsModal({
     const actionDescription =
         action.type === "SELL_TO_SYSTEM"
             ? `Sell ${String(action.quantity ?? "—")} food units to the system`
-            : action.type.replaceAll("_", " ");
+            : action.type === "BUY_FROM_SYSTEM"
+                ? `Buy ${String(action.quantity ?? "—")} food units from the system`
+                : action.type.replaceAll("_", " ");
 
     const statusStyles: Record<string, string> = {
         EXECUTED:

@@ -14,7 +14,8 @@ export type SystemState = {
     cash: number;
     food: number;
     land: number;
-    foodPrice: number;
+    buysFoodAt: number;
+    sellsFoodAt: number;
 };
 
 export type WorldState = {

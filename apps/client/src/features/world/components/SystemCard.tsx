@@ -9,7 +9,8 @@ export function SystemCard({ system }: SystemCardProps) {
         { label: "Cash", value: system.cash, color: "text-emerald-400" },
         { label: "Food", value: system.food, color: "text-amber-400" },
         { label: "Land", value: system.land, color: "text-lime-400" },
-        { label: "Food price", value: system.foodPrice, color: "text-cyan-400" },
+        { label: "Buys food at", value: system.buysFoodAt, color: "text-cyan-400" },
+        { label: "Sells food at", value: system.sellsFoodAt, color: "text-cyan-400" },
     ];
 
     return (
@@ -21,7 +22,7 @@ export function SystemCard({ system }: SystemCardProps) {
                 </span>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {stats.map((stat) => (
                     <div
                         key={stat.label}

@@ -15,7 +15,7 @@ function createMira(): Agent {
 }
 
 function createSystem(overrides: Partial<SystemState> = {}): SystemState {
-    return { cash: 1_000, food: 500, land: 100, foodPrice: 2.5, ...overrides };
+    return { cash: 1_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3, ...overrides };
 }
 
 describe("system sale", () => {
@@ -104,7 +104,7 @@ describe("system sale", () => {
 
     it("fails without changes when the system price is invalid", () => {
         const mira = createMira();
-        const system = createSystem({ foodPrice: Number.NaN });
+        const system = createSystem({ buysFoodAt: Number.NaN });
 
         const result = settleSystemSale(mira, system, {
             type: "SELL_TO_SYSTEM",

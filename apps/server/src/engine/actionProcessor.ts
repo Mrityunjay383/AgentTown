@@ -5,6 +5,7 @@ import type {PolicyResult} from "../types/policy.js";
 import type {DecisionRecord, DecisionStatus} from "../types/decision.js";
 import {evaluateAction} from "./policyEvaluator.js";
 import {settleSystemSale} from "./systemSale.js";
+import {settleSystemPurchase} from "./systemPurchase.js";
 
 export interface ActionOutcome {
     record: DecisionRecord;
@@ -111,8 +112,11 @@ export function processAction(
         };
     }
 
-    if (action.type === "SELL_TO_SYSTEM") {
-        const settlement = settleSystemSale(agent, world.system, action);
+    if (action.type === "SELL_TO_SYSTEM" || action.type === "BUY_FROM_SYSTEM") {
+        const settlement =
+            action.type === "SELL_TO_SYSTEM"
+                ? settleSystemSale(agent, world.system, action)
+                : settleSystemPurchase(agent, world.system, action);
 
         return {
             record: createRecord(

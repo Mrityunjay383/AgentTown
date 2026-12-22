@@ -24,7 +24,7 @@ function createWorld(): WorldState {
     return {
         tick: 0,
         agents: [mira],
-        system: { cash: 10_000, food: 500, land: 100, foodPrice: 2.5 },
+        system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3 },
     };
 }
 

@@ -109,10 +109,9 @@ describe("simulation", () => {
         const result = simulation.runTick();
 
         expect(result.world.tick).toBe(1);
-        expect(result.decisions).toHaveLength(2);
-        expect(simulation.getHistory()).toHaveLength(2);
+        expect(result.decisions).toHaveLength(3);
+        expect(simulation.getHistory()).toHaveLength(3);
 
-        // Same brain, different goals, different behaviour.
         const miraDecision = result.decisions.find(
             (decision) => decision.agentId === "agent-mira",
         );
@@ -128,6 +127,34 @@ describe("simulation", () => {
         expect(bramDecision?.status).toBe("EXECUTED");
         expect(findAgent(result.world, "agent-bram").cash).toBe(102.5);
         expect(findAgent(result.world, "agent-bram").inventory.food).toBe(9);
+
+        const coraDecision = result.decisions.find(
+            (decision) => decision.agentId === "agent-cora",
+        );
+        expect(coraDecision?.action).toEqual({
+            type: "BUY_FROM_SYSTEM",
+            agentId: "agent-cora",
+            quantity: 1,
+        });
+        expect(findAgent(result.world, "agent-cora").cash).toBe(97);
+        expect(findAgent(result.world, "agent-cora").inventory.food).toBe(11);
+    });
+
+    it("keeps total cash and food constant across many ticks", () => {
+        const simulation = new Simulation(createInitialWorld(), () => 0.5);
+
+        const totals = (world: WorldState) => ({
+            cash: world.system.cash + world.agents.reduce((sum, a) => sum + a.cash, 0),
+            food: world.system.food + world.agents.reduce((sum, a) => sum + a.inventory.food, 0),
+        });
+
+        const before = totals(simulation.getWorld());
+
+        for (let tick = 0; tick < 50; tick++) {
+            simulation.runTick();
+        }
+
+        expect(totals(simulation.getWorld())).toEqual(before);
     });
 
     it("resolves proposals in agent id order, whatever order they arrive in", () => {
@@ -178,9 +205,8 @@ describe("simulation", () => {
 
         simulation.runTick();
 
-        // Both agents decided before anything was applied, so both
-        // saw tick 0 and Mira's untouched 10 food.
         expect(seen).toEqual([
+            { tick: 0, miraFood: 10 },
             { tick: 0, miraFood: 10 },
             { tick: 0, miraFood: 10 },
         ]);
@@ -194,11 +220,12 @@ describe("simulation", () => {
         const result = simulation.runTick();
 
         expect(result.decisions.map((decision) => decision.agentId)).toEqual([
+            "agent-cora",
             "agent-mira",
         ]);
     });
 
-    it("records a WAIT decision when an agent has no food", () => {
+    it("lets an agent with no food restock from the system", () => {
         const world = createInitialWorld();
         world.agents[0].inventory.food = 0;
 
@@ -210,14 +237,33 @@ describe("simulation", () => {
         );
 
         expect(miraDecision?.status).toBe("EXECUTED");
-        expect(miraDecision?.action.type).toBe("WAIT");
-        expect(miraDecision?.rationale).toBe(
-            "Mira has no food available to sell and waits.",
-        );
+        expect(miraDecision?.action).toEqual({
+            type: "BUY_FROM_SYSTEM",
+            agentId: "agent-mira",
+            quantity: 10,
+        });
 
         const mira = findAgent(result.world, "agent-mira");
-        expect(mira.cash).toBe(100);
-        expect(mira.inventory.food).toBe(0);
+        expect(mira.cash).toBe(70);
+        expect(mira.inventory.food).toBe(10);
         expect(mira.reputation).toBe(50);
+    });
+
+    it("records a failed purchase without changing anything", () => {
+        const simulation = new Simulation(createInitialWorld());
+
+        const result = simulation.advanceTick([
+            {
+                action: { type: "BUY_FROM_SYSTEM", agentId: "agent-cora", quantity: 1_000 },
+                rationale: "Cora tries to buy more food than is affordable.",
+            },
+        ]);
+
+        const cora = findAgent(result.world, "agent-cora");
+        expect(result.decisions[0].status).toBe("SETTLEMENT_FAILED");
+        expect(result.decisions[0].reputationPenalty).toBe(0);
+        expect(cora.cash).toBe(100);
+        expect(cora.inventory.food).toBe(10);
+        expect(result.world.system).toEqual(createInitialWorld().system);
     });
 });

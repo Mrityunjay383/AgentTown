@@ -24,7 +24,8 @@ export interface SystemState {
     cash: number;
     food: number;
     land: number;
-    foodPrice: number;
+    buysFoodAt: number;
+    sellsFoodAt: number;
 }
 
 export interface WorldState {

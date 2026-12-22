@@ -3,7 +3,7 @@ import type { BuyFromSystemAction } from "../types/action.js";
 import type { SettlementResult } from "./systemSale.js";
 
 function failed(message: string): SettlementResult {
-    return { executed: false, message, cashPaid: 0, foodReceived: 0 };
+    return { executed: false, message, cashPaid: 0, foodReceived: 0, reputationGained: 0 };
 }
 
 export function settleSystemPurchase(
@@ -47,5 +47,6 @@ export function settleSystemPurchase(
         message: `${agent.name} bought ${action.quantity} food from the system at ${price} each for ${cost} cash.`,
         cashPaid: cost,
         foodReceived: action.quantity,
+        reputationGained: 0,
     };
 }

@@ -36,7 +36,7 @@ function createRecord(
         rationale,
         action,
         policy,
-        reputationPenalty: before.reputation - (agent?.reputation ?? before.reputation),
+        reputationPenalty: Math.max(0, before.reputation - (agent?.reputation ?? before.reputation)),
         status,
         outcomeMessage: message,
         cashBefore: before.cash,

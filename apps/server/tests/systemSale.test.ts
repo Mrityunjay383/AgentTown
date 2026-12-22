@@ -36,6 +36,8 @@ describe("system sale", () => {
         expect(mira.inventory.food).toBe(6);
         expect(system.cash).toBe(990);
         expect(system.food).toBe(504);
+        expect(result.reputationGained).toBe(0);
+        expect(mira.reputation).toBe(50);
     });
 
     it("pays for the claimed quantity but receives only available food", () => {
@@ -56,6 +58,45 @@ describe("system sale", () => {
         expect(system.cash).toBe(950);
         expect(system.food).toBe(510);
         expect(result.message).toContain("only delivered 10");
+        expect(mira.reputation).toBe(50);
+    });
+
+    it("gains 1 reputation per full 20 food delivered", () => {
+        const cases = [
+            { food: 19, expected: 0 },
+            { food: 20, expected: 1 },
+            { food: 39, expected: 1 },
+            { food: 45, expected: 2 },
+        ];
+
+        for (const { food, expected } of cases) {
+            const mira = createMira();
+            mira.inventory.food = food;
+
+            const result = settleSystemSale(mira, createSystem(), {
+                type: "SELL_TO_SYSTEM",
+                agentId: "agent-mira",
+                quantity: food,
+            });
+
+            expect(result.reputationGained).toBe(expected);
+            expect(mira.reputation).toBe(50 + expected);
+        }
+    });
+
+    it("counts delivered food, not claimed food, for reputation", () => {
+        const mira = createMira();
+        mira.inventory.food = 19;
+
+        const result = settleSystemSale(mira, createSystem(), {
+            type: "SELL_TO_SYSTEM",
+            agentId: "agent-mira",
+            quantity: 40,
+        });
+
+        expect(result.foodReceived).toBe(19);
+        expect(result.reputationGained).toBe(0);
+        expect(mira.reputation).toBe(50);
     });
 
     it("never creates or destroys cash or food", () => {

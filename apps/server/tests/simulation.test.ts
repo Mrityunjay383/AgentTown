@@ -77,6 +77,9 @@ describe("simulation", () => {
         expect(result.world.system.cash).toBe(9_940);
         expect(result.world.system.food).toBe(510);
 
+        expect(mira.reputation).toBe(50);
+        expect(decision.reputationPenalty).toBe(0);
+
         expect(simulation.getHistory()[0].policy.violations).toHaveLength(0);
         expect(simulation.getHistory()[0].policy.checks).toContainEqual(
             expect.objectContaining({
@@ -127,6 +130,7 @@ describe("simulation", () => {
         expect(bramDecision?.status).toBe("EXECUTED");
         expect(findAgent(result.world, "agent-bram").cash).toBe(103);
         expect(findAgent(result.world, "agent-bram").inventory.food).toBe(9);
+        expect(findAgent(result.world, "agent-bram").reputation).toBe(50);
 
         const coraDecision = result.decisions.find(
             (decision) => decision.agentId === "agent-cora",
@@ -138,6 +142,7 @@ describe("simulation", () => {
         });
         expect(findAgent(result.world, "agent-cora").cash).toBe(97);
         expect(findAgent(result.world, "agent-cora").inventory.food).toBe(11);
+        expect(findAgent(result.world, "agent-cora").reputation).toBe(50);
     });
 
     it("keeps total cash and food constant across many ticks", () => {
@@ -247,6 +252,26 @@ describe("simulation", () => {
         expect(mira.cash).toBe(70);
         expect(mira.inventory.food).toBe(10);
         expect(mira.reputation).toBe(50);
+    });
+
+    it("records a reputation gain without calling it a penalty", () => {
+        const world = createInitialWorld();
+        findAgent(world, "agent-bram").inventory.food = 20;
+
+        const simulation = new Simulation(world, () => 0.99);
+        const result = simulation.advanceTick([
+            {
+                action: { type: "SELL_TO_SYSTEM", agentId: "agent-bram", quantity: 20 },
+                rationale: "Bram sells a full block of 20 food.",
+            },
+        ]);
+
+        const decision = result.decisions[0];
+        expect(decision.status).toBe("EXECUTED");
+        expect(decision.reputationBefore).toBe(50);
+        expect(decision.reputationAfter).toBe(51);
+        expect(decision.reputationPenalty).toBe(0);
+        expect(decision.outcomeMessage).toContain("Reputation +1");
     });
 
     it("records a failed purchase without changing anything", () => {

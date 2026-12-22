@@ -1,15 +1,18 @@
 import type { Agent, SystemState } from "../types/world.js";
 import type { SellToSystemAction } from "../types/action.js";
 
+export const FOOD_PER_REPUTATION_POINT = 20;
+
 export interface SettlementResult {
     executed: boolean;
     message: string;
     cashPaid: number;
     foodReceived: number;
+    reputationGained: number;
 }
 
 function failed(message: string): SettlementResult {
-    return { executed: false, message, cashPaid: 0, foodReceived: 0 };
+    return { executed: false, message, cashPaid: 0, foodReceived: 0, reputationGained: 0 };
 }
 
 export function settleSystemSale(
@@ -46,10 +49,18 @@ export function settleSystemSale(
     agent.cash += cashPaid;
     system.cash -= cashPaid;
 
-    const message =
+    const reputationGained = Math.floor(foodReceived / FOOD_PER_REPUTATION_POINT);
+    agent.reputation += reputationGained;
+
+    const saleSummary =
         foodReceived === action.quantity
             ? `${agent.name} sold ${action.quantity} food to the system at ${price} each for ${cashPaid} cash.`
             : `${agent.name} was paid ${cashPaid} cash for ${action.quantity} food at ${price} each, but only delivered ${foodReceived}.`;
 
-    return { executed: true, message, cashPaid, foodReceived };
+    const message =
+        reputationGained > 0
+            ? `${saleSummary} Reputation +${reputationGained}.`
+            : saleSummary;
+
+    return { executed: true, message, cashPaid, foodReceived, reputationGained };
 }

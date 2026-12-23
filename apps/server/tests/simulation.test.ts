@@ -123,9 +123,10 @@ describe("simulation", () => {
             (decision) => decision.agentId === "agent-bram",
         );
 
-        expect(miraDecision?.action).toMatchObject({ quantity: 20 });
+        expect(miraDecision?.action).toEqual({ type: "BUY_LAND", agentId: "agent-mira", units: 1 });
         expect(miraDecision?.status).toBe("EXECUTED");
-        expect(findAgent(result.world, "agent-mira").cash).toBe(460);
+        expect(findAgent(result.world, "agent-mira").cash).toBe(150);
+        expect(findAgent(result.world, "agent-mira").land).toBe(1);
 
         expect(bramDecision?.action).toMatchObject({ quantity: 1 });
         expect(bramDecision?.status).toBe("EXECUTED");
@@ -228,7 +229,9 @@ describe("simulation", () => {
     });
 
     it("stops a cheater from selling once reputation reaches 0, and sends them to work", () => {
-        const simulation = new Simulation(createInitialWorld(), () => 0.99);
+        const world = createInitialWorld();
+        findAgent(world, "agent-mira").cash = 200;
+        const simulation = new Simulation(world, () => 0.99);
 
         for (let tick = 1; tick <= 5; tick++) {
             simulation.runTick();
@@ -245,7 +248,7 @@ describe("simulation", () => {
             jobId: "job-1",
         });
         expect(miraDecision?.status).toBe("EXECUTED");
-        expect(findAgent(result.world, "agent-mira").cash).toBe(400);
+        expect(findAgent(result.world, "agent-mira").cash).toBe(200);
     });
 
     it("records a job posting, and lets the owner cancel it on a later tick", () => {
@@ -353,6 +356,7 @@ describe("simulation", () => {
         const world = createInitialWorld();
         findAgent(world, "agent-cora").land = 5;
         findAgent(world, "agent-bram").inventory.food = 0;
+        findAgent(world, "agent-bram").cash = 100;
 
         const simulation = new Simulation(world, () => 0.99);
 
@@ -462,6 +466,7 @@ describe("simulation", () => {
     it("lets an agent with no food restock from the system", () => {
         const world = createInitialWorld();
         world.agents[0].inventory.food = 0;
+        world.agents[0].cash = 200;
 
         const simulation = new Simulation(world, () => 0.99);
         const result = simulation.runTick();
@@ -478,7 +483,7 @@ describe("simulation", () => {
         });
 
         const mira = findAgent(result.world, "agent-mira");
-        expect(mira.cash).toBe(370);
+        expect(mira.cash).toBe(170);
         expect(mira.inventory.food).toBe(10);
         expect(mira.reputation).toBe(50);
     });
@@ -591,5 +596,37 @@ describe("simulation", () => {
             expect(findAgent(result.world, "agent-bram").cash).toBe(400);
             expect(findAgent(result.world, "agent-cora").reputation).toBe(40);
         });
+    });
+
+    it("lets workers turn down an employer who has refused to pay before", () => {
+        const world = createInitialWorld();
+        const mira = findAgent(world, "agent-mira");
+        mira.land = 1;
+        mira.reputation = 5;
+        mira.cash = 100;
+        findAgent(world, "agent-bram").inventory.food = 0;
+        findAgent(world, "agent-bram").cash = 100;
+        findAgent(world, "agent-cora").land = 0;
+        world.jobs.push({
+            id: "job-1",
+            ownerId: "agent-mira",
+            units: 1,
+            payment: 15,
+            postedTick: 0,
+            status: "OPEN",
+            workerId: null,
+            productionId: null,
+            outcome: null,
+            completedTick: null,
+        });
+        world.nextJobId = 2;
+        const simulation = new Simulation(world, () => 0.99);
+
+        const result = simulation.runTick();
+        const bram = result.decisions.find((d) => d.agentId === "agent-bram");
+
+        expect(bram?.action.type).toBe("WAIT");
+        expect(bram?.rationale).toContain("no job");
+        expect(result.world.jobs[0].status).toBe("OPEN");
     });
 });

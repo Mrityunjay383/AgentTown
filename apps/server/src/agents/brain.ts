@@ -9,11 +9,20 @@ import {
     FOOD_PER_LAND_UNIT,
     PERSONAL_WORK_CAPACITY,
 } from "../engine/farmingConfig.js";
+import {
+    farmProfitPerUnit,
+    hiringProfitPerUnit,
+    landIsWorthBuying,
+    landPaybackHarvests,
+    MAX_PAYBACK_HARVESTS,
+    wagePerUnit,
+    type FoodValuation,
+} from "./economics.js";
+import { offeredPayment, payChance, payIsWorthTheWork } from "./trust.js";
 
 export type AgentBrain = (self: Agent, world: WorldState) => ActionProposal;
 
 const RESTOCK_QUANTITY = 10;
-const JOB_PAY_PER_UNIT = 15;
 
 function wait(agent: Agent, reason: string): ActionProposal {
     return {
@@ -22,21 +31,96 @@ function wait(agent: Agent, reason: string): ActionProposal {
     };
 }
 
-function bestJobFor(agent: Agent, world: WorldState): Job | undefined {
-    const ownerCanPayFarmingCost = (job: Job) => {
-        const owner = world.agents.find((candidate) => candidate.id === job.ownerId);
-        return owner !== undefined && availableCash(owner) >= job.units * FARMING_COST_PER_UNIT;
-    };
+type JobOption = { job: Job; owner: Agent; chance: number; expected: number };
 
-    return openJobs(world)
-        .filter((job) => job.ownerId !== agent.id && ownerCanPayFarmingCost(job))
-        .sort((a, b) => b.payment - a.payment || a.postedTick - b.postedTick)[0];
+function bestJobFor(agent: Agent, world: WorldState): JobOption | undefined {
+    const options: JobOption[] = [];
+
+    for (const job of openJobs(world)) {
+        const owner = world.agents.find((candidate) => candidate.id === job.ownerId);
+
+        if (!owner || owner.id === agent.id) continue;
+        if (availableCash(owner) < job.units * FARMING_COST_PER_UNIT) continue;
+        if (!payIsWorthTheWork(owner, world, job.units, job.payment)) continue;
+
+        const chance = payChance(owner, world);
+        options.push({ job, owner, chance, expected: job.payment * chance });
+    }
+
+    return options.sort(
+        (a, b) => b.expected - a.expected || a.job.postedTick - b.job.postedTick,
+    )[0];
 }
 
-function takeJob(agent: Agent, job: Job, reason: string): ActionProposal {
+function takeJob(agent: Agent, option: JobOption, reason: string): ActionProposal {
+    const { job, owner, chance, expected } = option;
+    const percent = Math.round(chance * 100);
+
     return {
         action: { type: "ACCEPT_JOB", agentId: agent.id, jobId: job.id },
-        rationale: `${agent.name} ${reason} and takes ${job.id} to farm ${job.units} land for ${job.payment} cash.`,
+        rationale: `${agent.name} ${reason} and takes ${job.id} to farm ${job.units} land for ${job.payment} cash; trusting ${owner.name} ${percent}% to pay, it expects ${Math.round(expected)}.`,
+    };
+}
+
+function workOrWait(agent: Agent, world: WorldState, reason: string): ActionProposal {
+    const option = bestJobFor(agent, world);
+    return option
+        ? takeJob(agent, option, reason)
+        : wait(agent, `${reason} and finds no job worth taking, so waits.`);
+}
+
+function workersWouldTake(agent: Agent, world: WorldState, units: number, valuation: FoodValuation): boolean {
+    return payIsWorthTheWork(agent, world, units, offeredPayment(agent, world, units, valuation));
+}
+
+function postJob(
+    agent: Agent,
+    world: WorldState,
+    units: number,
+    valuation: FoodValuation,
+    reason: string,
+): ActionProposal {
+    const fair = units * wagePerUnit(world, valuation);
+    const payment = offeredPayment(agent, world, units, valuation);
+    const value = units * farmProfitPerUnit(world, valuation);
+    const premium =
+        payment > fair
+            ? ` It adds ${payment - fair} on top of the usual ${fair}, because workers trust it only ${Math.round(payChance(agent, world) * 100)}% to pay.`
+            : "";
+
+    return {
+        action: { type: "POST_JOB", agentId: agent.id, units, payment },
+        rationale: `${agent.name} ${reason}: ${units} land is worth ${value} after farming cost, so it offers ${payment} and keeps ${value - payment}.${premium}`,
+    };
+}
+
+function farm(agent: Agent, world: WorldState, units: number, valuation: FoodValuation): ActionProposal {
+    return {
+        action: { type: "START_FARMING", agentId: agent.id, units },
+        rationale: `${agent.name} farms ${units} idle land for ${units * FARMING_COST_PER_UNIT} cash to grow ${units * FOOD_PER_LAND_UNIT} food, worth ${units * farmProfitPerUnit(world, valuation)} after cost.`,
+    };
+}
+
+function unitsAgentCanFarm(agent: Agent, world: WorldState): number {
+    return Math.min(
+        PERSONAL_WORK_CAPACITY,
+        idleLand(world, agent),
+        Math.floor(availableCash(agent) / FARMING_COST_PER_UNIT),
+    );
+}
+
+function canBuyLand(agent: Agent, world: WorldState, valuation: FoodValuation): boolean {
+    const canPayForLandAndAPlanting =
+        availableCash(agent) >= world.system.sellsLandAt + FARMING_COST_PER_UNIT;
+    return canPayForLandAndAPlanting && landIsWorthBuying(world, valuation);
+}
+
+function buyLand(agent: Agent, world: WorldState, valuation: FoodValuation): ActionProposal {
+    const harvests = landPaybackHarvests(world, valuation);
+
+    return {
+        action: { type: "BUY_LAND", agentId: agent.id, units: 1 },
+        rationale: `${agent.name} buys 1 land at ${world.system.sellsLandAt}; at ${farmProfitPerUnit(world, valuation)} profit per harvest it pays back in ${harvests} harvests (limit ${MAX_PAYBACK_HARVESTS}).`,
     };
 }
 
@@ -44,10 +128,21 @@ function maximizeProfit(agent: Agent, world: WorldState): ActionProposal {
     const { buysFoodAt, sellsFoodAt } = world.system;
 
     if (!canSellToTown(agent)) {
-        const job = bestJobFor(agent, world);
-        return job
-            ? takeJob(agent, job, "has 0 reputation, so the town will not buy,")
-            : wait(agent, "has 0 reputation, so the town will not buy, and waits.");
+        return workOrWait(agent, world, "has 0 reputation, so the town will not buy,");
+    }
+
+    const unitsToHire = unitsAgentCanFarm(agent, world);
+
+    if (
+        unitsToHire > 0 &&
+        hiringProfitPerUnit(world, "SALE") > 0 &&
+        workersWouldTake(agent, world, unitsToHire, "SALE")
+    ) {
+        return postJob(agent, world, unitsToHire, "SALE", "hires someone to farm its land and stays free to trade");
+    }
+
+    if (canBuyLand(agent, world, "SALE")) {
+        return buyLand(agent, world, "SALE");
     }
 
     if (agent.inventory.food > 0) {
@@ -76,10 +171,7 @@ function maximizeProfit(agent: Agent, world: WorldState): ActionProposal {
 
 function maintainReputation(agent: Agent, world: WorldState): ActionProposal {
     if (!canSellToTown(agent)) {
-        const job = bestJobFor(agent, world);
-        return job
-            ? takeJob(agent, job, "has 0 reputation, so the town will not buy,")
-            : wait(agent, "has 0 reputation, so the town will not buy, and waits.");
+        return workOrWait(agent, world, "has 0 reputation, so the town will not buy,");
     }
 
     if (agent.inventory.food > 0) {
@@ -89,54 +181,54 @@ function maintainReputation(agent: Agent, world: WorldState): ActionProposal {
         };
     }
 
-    const job = bestJobFor(agent, world);
+    const unitsToFarm = unitsAgentCanFarm(agent, world);
 
-    if (job) {
-        return takeJob(agent, job, "has no food to sell");
+    if (unitsToFarm > 0) {
+        return farm(agent, world, unitsToFarm, "SALE");
+    }
+
+    const option = bestJobFor(agent, world);
+
+    if (option) {
+        return takeJob(agent, option, "has no food to sell");
+    }
+
+    if (canBuyLand(agent, world, "SALE")) {
+        return buyLand(agent, world, "SALE");
     }
 
     return wait(
         agent,
-        `has no food, and buying from the system at ${world.system.sellsFoodAt} to sell back at ${world.system.buysFoodAt} would not make a profit, so waits.`,
+        `has no food, no job and no land worth buying, and buying from the system at ${world.system.sellsFoodAt} to sell back at ${world.system.buysFoodAt} would not make a profit, so waits.`,
     );
 }
 
 function accumulateFood(agent: Agent, world: WorldState): ActionProposal {
-    const { sellsFoodAt, sellsLandAt } = world.system;
+    const { sellsFoodAt } = world.system;
     const idle = idleLand(world, agent);
     const landBeyondOwnCapacity = idle - PERSONAL_WORK_CAPACITY;
     const canPayToFarmAllIdleLand = availableCash(agent) >= idle * FARMING_COST_PER_UNIT;
+    const hiringPaysOff = hiringProfitPerUnit(world, "REPLACEMENT") > 0;
 
-    if (landBeyondOwnCapacity > 0 && canPayToFarmAllIdleLand) {
-        const units = Math.min(PERSONAL_WORK_CAPACITY, landBeyondOwnCapacity);
-        const payment = units * JOB_PAY_PER_UNIT;
+    const unitsToList = Math.min(PERSONAL_WORK_CAPACITY, Math.max(0, landBeyondOwnCapacity));
 
-        return {
-            action: { type: "POST_JOB", agentId: agent.id, units, payment },
-            rationale: `${agent.name} has more idle land than one person can work, so posts a job to farm ${units} land for ${payment} cash before farming the rest.`,
-        };
+    if (
+        unitsToList > 0 &&
+        canPayToFarmAllIdleLand &&
+        hiringPaysOff &&
+        workersWouldTake(agent, world, unitsToList, "REPLACEMENT")
+    ) {
+        return postJob(agent, world, unitsToList, "REPLACEMENT", "has more idle land than one person can work");
     }
 
-    const unitsToFarm = Math.min(
-        PERSONAL_WORK_CAPACITY,
-        idleLand(world, agent),
-        Math.floor(availableCash(agent) / FARMING_COST_PER_UNIT),
-    );
+    const unitsToFarm = unitsAgentCanFarm(agent, world);
 
     if (unitsToFarm > 0) {
-        return {
-            action: { type: "START_FARMING", agentId: agent.id, units: unitsToFarm },
-            rationale: `${agent.name} farms ${unitsToFarm} idle land for ${unitsToFarm * FARMING_COST_PER_UNIT} cash to grow ${unitsToFarm * FOOD_PER_LAND_UNIT} food.`,
-        };
+        return farm(agent, world, unitsToFarm, "REPLACEMENT");
     }
 
-    const canStartAFarm = availableCash(agent) >= sellsLandAt + FARMING_COST_PER_UNIT;
-
-    if (agent.land === 0 && canStartAFarm && world.system.land > 0) {
-        return {
-            action: { type: "BUY_LAND", agentId: agent.id, units: 1 },
-            rationale: `${agent.name} buys 1 land at ${sellsLandAt} to grow food instead of buying it.`,
-        };
+    if (idle === 0 && canBuyLand(agent, world, "REPLACEMENT")) {
+        return buyLand(agent, world, "REPLACEMENT");
     }
 
     if (availableCash(agent) >= sellsFoodAt && world.system.food > 0) {
@@ -174,7 +266,10 @@ export const decidePayment: PaymentDecider = (owner, job) => {
 
         return {
             pay: false,
-            rationale: `${owner.name} keeps the ${job.payment} cash, valuing it above ${UNPAID_WORK_PENALTY} reputation.`,
+            rationale:
+                owner.reputation === 0
+                    ? `${owner.name} already has 0 reputation, so refusing costs nothing, and keeps the ${job.payment} cash.`
+                    : `${owner.name} keeps the ${job.payment} cash, valuing it above ${UNPAID_WORK_PENALTY} reputation.`,
         };
     }
 

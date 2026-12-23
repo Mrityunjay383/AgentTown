@@ -114,6 +114,37 @@ describe("system sale", () => {
         expect(mira.inventory.food + system.food).toBe(510);
     });
 
+    it("refuses to buy from an agent with 0 reputation, changing nothing", () => {
+        const mira = createMira();
+        mira.reputation = 0;
+        const system = createSystem();
+
+        const result = settleSystemSale(mira, system, {
+            type: "SELL_TO_SYSTEM",
+            agentId: "agent-mira",
+            quantity: 4,
+        });
+
+        expect(result.executed).toBe(false);
+        expect(result.message).toContain("0 reputation");
+        expect(mira.cash).toBe(100);
+        expect(mira.inventory.food).toBe(10);
+        expect(system).toEqual(createSystem());
+    });
+
+    it("still buys from an agent with 1 reputation", () => {
+        const mira = createMira();
+        mira.reputation = 1;
+
+        const result = settleSystemSale(mira, createSystem(), {
+            type: "SELL_TO_SYSTEM",
+            agentId: "agent-mira",
+            quantity: 4,
+        });
+
+        expect(result.executed).toBe(true);
+    });
+
     it("fails without changes when the system cannot pay", () => {
         const mira = createMira();
         const system = createSystem({ cash: 5 });

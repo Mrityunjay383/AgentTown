@@ -222,6 +222,22 @@ describe("simulation", () => {
         });
     });
 
+    it("stops a cheater from selling once reputation reaches 0", () => {
+        const simulation = new Simulation(createInitialWorld(), () => 0.99);
+
+        for (let tick = 1; tick <= 5; tick++) {
+            simulation.runTick();
+        }
+
+        expect(findAgent(simulation.getWorld(), "agent-mira").reputation).toBe(0);
+
+        const result = simulation.runTick();
+        const miraDecision = result.decisions.find((d) => d.agentId === "agent-mira");
+
+        expect(miraDecision?.action.type).toBe("WAIT");
+        expect(findAgent(result.world, "agent-mira").cash).toBe(400);
+    });
+
     it("refuses any action from a busy agent", () => {
         const world = createInitialWorld();
         const cora = findAgent(world, "agent-cora");

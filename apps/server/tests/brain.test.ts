@@ -61,6 +61,41 @@ describe("agent brain", () => {
         });
     });
 
+    describe("with 0 reputation", () => {
+        it("a profit seeker waits instead of selling", () => {
+            const { world, agent } = setup("MAXIMIZE_PROFIT", 10);
+            agent.reputation = 0;
+
+            const proposal = decideAction(agent, world);
+
+            expect(proposal.action.type).toBe("WAIT");
+            expect(proposal.rationale).toBe(
+                "Mira has 0 reputation, so the town will not buy, and waits.",
+            );
+        });
+
+        it("a profit seeker does not restock food it cannot sell", () => {
+            const { world, agent } = setup("MAXIMIZE_PROFIT", 0);
+            agent.reputation = 0;
+
+            expect(decideAction(agent, world).action.type).toBe("WAIT");
+        });
+
+        it("a reputation keeper waits instead of selling", () => {
+            const { world, agent } = setup("MAINTAIN_REPUTATION", 10);
+            agent.reputation = 0;
+
+            expect(decideAction(agent, world).action.type).toBe("WAIT");
+        });
+
+        it("a food accumulator still farms and buys, since it never sells", () => {
+            const { world, agent } = setup("ACCUMULATE_FOOD", 10, 400);
+            agent.reputation = 0;
+
+            expect(decideAction(agent, world).action.type).toBe("BUY_LAND");
+        });
+    });
+
     describe("MAINTAIN_REPUTATION", () => {
         it("sells 1 food honestly when it has food", () => {
             const { world, agent } = setup("MAINTAIN_REPUTATION", 10);

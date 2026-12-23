@@ -3,6 +3,10 @@ import type { SellToSystemAction } from "../types/action.js";
 
 export const FOOD_PER_REPUTATION_POINT = 20;
 
+export function canSellToTown(agent: Agent): boolean {
+    return agent.reputation > 0;
+}
+
 export interface SettlementResult {
     executed: boolean;
     message: string;
@@ -29,6 +33,12 @@ export function settleSystemSale(
         price <= 0
     ) {
         return failed("Settlement failed: invalid sale quantity or system price.");
+    }
+
+    if (!canSellToTown(agent)) {
+        return failed(
+            `Sale refused: ${agent.name} has 0 reputation and the town will not buy from them.`,
+        );
     }
 
     const cashPaid = action.quantity * price;

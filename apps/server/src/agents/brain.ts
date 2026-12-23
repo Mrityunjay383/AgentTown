@@ -2,6 +2,7 @@ import type { ActionProposal } from "../types/action.js";
 import type { Agent, WorldState } from "../types/world.js";
 import { idleLand } from "../engine/farming.js";
 import { availableCash } from "../engine/reservations.js";
+import { canSellToTown } from "../engine/systemSale.js";
 import {
     FARMING_COST_PER_UNIT,
     FOOD_PER_LAND_UNIT,
@@ -21,6 +22,10 @@ function wait(agent: Agent, reason: string): ActionProposal {
 
 function maximizeProfit(agent: Agent, world: WorldState): ActionProposal {
     const { buysFoodAt, sellsFoodAt } = world.system;
+
+    if (!canSellToTown(agent)) {
+        return wait(agent, "has 0 reputation, so the town will not buy, and waits.");
+    }
 
     if (agent.inventory.food > 0) {
         return {
@@ -47,6 +52,10 @@ function maximizeProfit(agent: Agent, world: WorldState): ActionProposal {
 }
 
 function maintainReputation(agent: Agent, world: WorldState): ActionProposal {
+    if (!canSellToTown(agent)) {
+        return wait(agent, "has 0 reputation, so the town will not buy, and waits.");
+    }
+
     if (agent.inventory.food > 0) {
         return {
             action: { type: "SELL_TO_SYSTEM", agentId: agent.id, quantity: 1 },

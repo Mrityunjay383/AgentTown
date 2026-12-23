@@ -7,6 +7,7 @@ import {evaluateAction} from "./policyEvaluator.js";
 import {settleSystemSale} from "./systemSale.js";
 import {settleSystemPurchase} from "./systemPurchase.js";
 import {settleLandPurchase} from "./landPurchase.js";
+import {findCurrentWork, startFarming} from "./farming.js";
 
 export interface ActionOutcome {
     record: DecisionRecord;
@@ -113,6 +114,44 @@ export function processAction(
                 "UNKNOWN",
                 rationale,
                 before,
+            ),
+        };
+    }
+
+    const currentWork = findCurrentWork(world, agent.id);
+
+    if (currentWork) {
+        return {
+            record: createRecord(
+                world,
+                action,
+                policy,
+                "SETTLEMENT_FAILED",
+                `${agent.name} is busy farming until tick ${currentWork.readyTick} and cannot act.`,
+                agent.name,
+                agent.goal,
+                rationale,
+                before,
+                agent,
+            ),
+        };
+    }
+
+    if (action.type === "START_FARMING") {
+        const result = startFarming(world, agent, action);
+
+        return {
+            record: createRecord(
+                world,
+                action,
+                policy,
+                result.executed ? "EXECUTED" : "SETTLEMENT_FAILED",
+                result.message,
+                agent.name,
+                agent.goal,
+                rationale,
+                before,
+                agent,
             ),
         };
     }

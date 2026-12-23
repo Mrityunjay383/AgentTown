@@ -1,5 +1,11 @@
 import type { ActionProposal } from "../types/action.js";
 import type { Agent, WorldState } from "../types/world.js";
+import { idleLand } from "../engine/farming.js";
+import {
+    FARMING_COST_PER_UNIT,
+    FOOD_PER_LAND_UNIT,
+    PERSONAL_WORK_CAPACITY,
+} from "../engine/farmingConfig.js";
 
 export type AgentBrain = (self: Agent, world: WorldState) => ActionProposal;
 
@@ -54,7 +60,29 @@ function maintainReputation(agent: Agent, world: WorldState): ActionProposal {
 }
 
 function accumulateFood(agent: Agent, world: WorldState): ActionProposal {
-    const { sellsFoodAt } = world.system;
+    const { sellsFoodAt, sellsLandAt } = world.system;
+
+    const unitsToFarm = Math.min(
+        PERSONAL_WORK_CAPACITY,
+        idleLand(world, agent),
+        Math.floor(agent.cash / FARMING_COST_PER_UNIT),
+    );
+
+    if (unitsToFarm > 0) {
+        return {
+            action: { type: "START_FARMING", agentId: agent.id, units: unitsToFarm },
+            rationale: `${agent.name} farms ${unitsToFarm} idle land for ${unitsToFarm * FARMING_COST_PER_UNIT} cash to grow ${unitsToFarm * FOOD_PER_LAND_UNIT} food.`,
+        };
+    }
+
+    const canStartAFarm = agent.cash >= sellsLandAt + FARMING_COST_PER_UNIT;
+
+    if (agent.land === 0 && canStartAFarm && world.system.land > 0) {
+        return {
+            action: { type: "BUY_LAND", agentId: agent.id, units: 1 },
+            rationale: `${agent.name} buys 1 land at ${sellsLandAt} to grow food instead of buying it.`,
+        };
+    }
 
     if (agent.cash >= sellsFoodAt && world.system.food > 0) {
         return {

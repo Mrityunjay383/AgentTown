@@ -13,7 +13,7 @@ describe("world snapshot", () => {
         world.system.cash = 0;
 
         expect(snapshot.tick).toBe(0);
-        expect(snapshot.agents[0].cash).toBe(100);
+        expect(snapshot.agents[0].cash).toBe(400);
         expect(snapshot.agents[0].inventory.food).toBe(10);
         expect(snapshot.system.cash).toBe(10_000);
     });

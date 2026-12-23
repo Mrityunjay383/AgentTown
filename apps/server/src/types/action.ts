@@ -16,6 +16,12 @@ export interface BuyLandAction {
     units: number;
 }
 
+export interface StartFarmingAction {
+    type: "START_FARMING";
+    agentId: string;
+    units: number;
+}
+
 export interface WaitAction {
     type: "WAIT";
     agentId: string;
@@ -25,6 +31,7 @@ export type AgentAction =
     | SellToSystemAction
     | BuyFromSystemAction
     | BuyLandAction
+    | StartFarmingAction
     | WaitAction;
 
 export interface ActionProposal {

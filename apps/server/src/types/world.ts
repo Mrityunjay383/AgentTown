@@ -27,8 +27,24 @@ export interface SystemState {
     sellsLandAt: number;
 }
 
+export type ProductionStatus = "GROWING" | "HARVESTED";
+
+export interface Production {
+    id: string;
+    ownerId: string;
+    workerId: string;
+    units: number;
+    cost: number;
+    foodYield: number;
+    startTick: number;
+    readyTick: number;
+    status: ProductionStatus;
+}
+
 export interface WorldState {
     tick: number;
     agents: Agent[];
     system: SystemState;
+    productions: Production[];
+    nextProductionId: number;
 }

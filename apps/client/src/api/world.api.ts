@@ -1,5 +1,5 @@
 import { apiClient } from "./index";
-import type {WorldState} from "../types/world.ts";
+import type {Production, WorldState} from "../types/world.ts";
 import type {DecisionRecord} from "../types/decision.ts";
 
 const WORLD_PATH = "/world";
@@ -12,6 +12,7 @@ export async function getWorld(): Promise<WorldState> {
 export type TickResult = {
     world: WorldState;
     decisions: DecisionRecord[];
+    harvests: Production[];
 };
 
 export async function tickWorld(): Promise<TickResult> {

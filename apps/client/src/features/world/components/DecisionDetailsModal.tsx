@@ -34,7 +34,9 @@ export function DecisionDetailsModal({
                 ? `Buy ${String(action.quantity ?? "—")} food units from the system`
                 : action.type === "BUY_LAND"
                     ? `Buy ${String(action.units ?? "—")} land units from the system`
-                    : action.type.replaceAll("_", " ");
+                    : action.type === "START_FARMING"
+                        ? `Farm ${String(action.units ?? "—")} land units`
+                        : action.type.replaceAll("_", " ");
 
     const statusStyles: Record<string, string> = {
         EXECUTED:

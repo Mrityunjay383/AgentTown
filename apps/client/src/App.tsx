@@ -114,7 +114,15 @@ function App() {
 
                         <div className="h-[70vh] space-y-4 overflow-y-auto pr-2 [scrollbar-gutter:stable]">
                             {world?.agents.map((agent) => (
-                                <AgentCard key={agent.id} agent={agent} />
+                                <AgentCard
+                                    key={agent.id}
+                                    agent={agent}
+                                    currentWork={world.productions.find(
+                                        (production) =>
+                                            production.status === "GROWING" &&
+                                            production.workerId === agent.id,
+                                    )}
+                                />
                             ))}
                         </div>
 

@@ -87,7 +87,44 @@ describe("agent brain", () => {
     });
 
     describe("ACCUMULATE_FOOD", () => {
-        it("buys 1 food per tick while it can afford it", () => {
+        it("buys 1 land when it owns none and can afford land plus a planting", () => {
+            const { world, agent } = setup("ACCUMULATE_FOOD", 10, 260);
+
+            const proposal = decideAction(agent, world);
+
+            expect(proposal.action).toEqual({
+                type: "BUY_LAND",
+                agentId: "agent-mira",
+                units: 1,
+            });
+        });
+
+        it("farms its idle land, up to 3 units", () => {
+            const { world, agent } = setup("ACCUMULATE_FOOD", 10, 400);
+            agent.land = 5;
+
+            const proposal = decideAction(agent, world);
+
+            expect(proposal.action).toEqual({
+                type: "START_FARMING",
+                agentId: "agent-mira",
+                units: 3,
+            });
+            expect(proposal.rationale).toBe(
+                "Mira farms 3 idle land for 30 cash to grow 60 food.",
+            );
+        });
+
+        it("farms only as many units as it can pay for", () => {
+            const { world, agent } = setup("ACCUMULATE_FOOD", 10, 25);
+            agent.land = 3;
+
+            const proposal = decideAction(agent, world);
+
+            expect(proposal.action).toMatchObject({ type: "START_FARMING", units: 2 });
+        });
+
+        it("buys 1 food per tick when it cannot afford land", () => {
             const { world, agent } = setup("ACCUMULATE_FOOD", 10);
 
             const proposal = decideAction(agent, world);

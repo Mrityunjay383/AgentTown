@@ -19,8 +19,21 @@ export type SystemState = {
     sellsLandAt: number;
 };
 
+export type Production = {
+    id: string;
+    ownerId: string;
+    workerId: string;
+    units: number;
+    cost: number;
+    foodYield: number;
+    startTick: number;
+    readyTick: number;
+    status: "GROWING" | "HARVESTED";
+};
+
 export type WorldState = {
     tick: number;
     agents: Agent[];
     system: SystemState;
+    productions: Production[];
 };

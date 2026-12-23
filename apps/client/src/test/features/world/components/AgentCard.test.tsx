@@ -24,5 +24,28 @@ describe("AgentCard", () => {
         expect(screen.getByText("100")).toBeInTheDocument();
         expect(screen.getByText("50")).toBeInTheDocument();
         expect(screen.getByText("10")).toBeInTheDocument();
+        expect(screen.getByText("Available")).toBeInTheDocument();
+    });
+
+    it("shows when the agent is busy farming", () => {
+        render(
+            <AgentCard
+                agent={mira}
+                currentWork={{
+                    id: "production-1",
+                    ownerId: "agent-mira",
+                    workerId: "agent-mira",
+                    units: 2,
+                    cost: 20,
+                    foodYield: 40,
+                    startTick: 2,
+                    readyTick: 12,
+                    status: "GROWING",
+                }}
+            />,
+        );
+
+        expect(screen.getByText("Farming 2 land · harvest at tick 12")).toBeInTheDocument();
+        expect(screen.queryByText("Available")).not.toBeInTheDocument();
     });
 });

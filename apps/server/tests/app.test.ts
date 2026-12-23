@@ -14,7 +14,7 @@ describe("GET /world", () => {
                     id: "agent-mira",
                     name: "Mira",
                     goal: "MAXIMIZE_PROFIT",
-                    cash: 100,
+                    cash: 400,
                     reputation: 50,
                     inventory: { food: 10 },
                     land: 0,
@@ -23,7 +23,7 @@ describe("GET /world", () => {
                     id: "agent-bram",
                     name: "Bram",
                     goal: "MAINTAIN_REPUTATION",
-                    cash: 100,
+                    cash: 400,
                     reputation: 50,
                     inventory: { food: 10 },
                     land: 0,
@@ -32,7 +32,7 @@ describe("GET /world", () => {
                     id: "agent-cora",
                     name: "Cora",
                     goal: "ACCUMULATE_FOOD",
-                    cash: 100,
+                    cash: 400,
                     reputation: 50,
                     inventory: { food: 10 },
                     land: 0,
@@ -46,6 +46,8 @@ describe("GET /world", () => {
                 sellsFoodAt: 3,
                 sellsLandAt: 250,
             },
+            productions: [],
+            nextProductionId: 1,
         });
     });
 });

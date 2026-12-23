@@ -34,7 +34,7 @@ describe("simulation", () => {
         expect(result.decisions).toEqual([]);
 
         const mira = findAgent(result.world, "agent-mira");
-        expect(mira.cash).toBe(100);
+        expect(mira.cash).toBe(400);
         expect(mira.inventory.food).toBe(10);
         expect(mira.reputation).toBe(50);
     });
@@ -59,7 +59,7 @@ describe("simulation", () => {
         expect(first.getHistory()).toHaveLength(1);
 
         expect(second.getWorld().tick).toBe(0);
-        expect(findAgent(second.getWorld(), "agent-mira").cash).toBe(100);
+        expect(findAgent(second.getWorld(), "agent-mira").cash).toBe(400);
         expect(second.getHistory()).toHaveLength(0);
     });
 
@@ -71,7 +71,7 @@ describe("simulation", () => {
         const mira = findAgent(result.world, "agent-mira");
 
         expect(decision.status).toBe("EXECUTED");
-        expect(mira.cash).toBe(160);
+        expect(mira.cash).toBe(460);
         expect(mira.inventory.food).toBe(0);
 
         expect(result.world.system.cash).toBe(9_940);
@@ -102,7 +102,7 @@ describe("simulation", () => {
 
         const actualWorld = simulation.getWorld();
 
-        expect(actualWorld.agents[0].cash).toBe(100);
+        expect(actualWorld.agents[0].cash).toBe(400);
         expect(actualWorld.agents[0].inventory.food).toBe(10);
     });
 
@@ -124,11 +124,11 @@ describe("simulation", () => {
 
         expect(miraDecision?.action).toMatchObject({ quantity: 20 });
         expect(miraDecision?.status).toBe("EXECUTED");
-        expect(findAgent(result.world, "agent-mira").cash).toBe(160);
+        expect(findAgent(result.world, "agent-mira").cash).toBe(460);
 
         expect(bramDecision?.action).toMatchObject({ quantity: 1 });
         expect(bramDecision?.status).toBe("EXECUTED");
-        expect(findAgent(result.world, "agent-bram").cash).toBe(103);
+        expect(findAgent(result.world, "agent-bram").cash).toBe(403);
         expect(findAgent(result.world, "agent-bram").inventory.food).toBe(9);
         expect(findAgent(result.world, "agent-bram").reputation).toBe(50);
 
@@ -136,16 +136,15 @@ describe("simulation", () => {
             (decision) => decision.agentId === "agent-cora",
         );
         expect(coraDecision?.action).toEqual({
-            type: "BUY_FROM_SYSTEM",
+            type: "BUY_LAND",
             agentId: "agent-cora",
-            quantity: 1,
+            units: 1,
         });
-        expect(findAgent(result.world, "agent-cora").cash).toBe(97);
-        expect(findAgent(result.world, "agent-cora").inventory.food).toBe(11);
-        expect(findAgent(result.world, "agent-cora").reputation).toBe(50);
+        expect(findAgent(result.world, "agent-cora").cash).toBe(150);
+        expect(findAgent(result.world, "agent-cora").land).toBe(1);
     });
 
-    it("keeps total cash and food constant across many ticks", () => {
+    it("keeps cash and land constant, and food changes only by harvests", () => {
         const simulation = new Simulation(createInitialWorld(), () => 0.5);
 
         const totals = (world: WorldState) => ({
@@ -156,11 +155,91 @@ describe("simulation", () => {
 
         const before = totals(simulation.getWorld());
 
+        let harvested = 0;
+
         for (let tick = 0; tick < 50; tick++) {
-            simulation.runTick();
+            const result = simulation.runTick();
+            harvested += result.harvests.reduce((sum, h) => sum + h.foodYield, 0);
         }
 
-        expect(totals(simulation.getWorld())).toEqual(before);
+        expect(harvested).toBeGreaterThan(0);
+        expect(totals(simulation.getWorld())).toEqual({
+            ...before,
+            food: before.food + harvested,
+        });
+    });
+
+    it("runs a full farming cycle: buy land, farm, stay busy, harvest", () => {
+        const simulation = new Simulation(createInitialWorld(), () => 0.99);
+        const coraDecisionsAt = (tick: number) =>
+            simulation
+                .getHistory()
+                .filter((d) => d.agentId === "agent-cora" && d.tick === tick);
+
+        simulation.runTick();
+        expect(coraDecisionsAt(1)[0].action.type).toBe("BUY_LAND");
+
+        const planting = simulation.runTick();
+        expect(coraDecisionsAt(2)[0].action).toEqual({
+            type: "START_FARMING",
+            agentId: "agent-cora",
+            units: 1,
+        });
+        expect(findAgent(planting.world, "agent-cora").cash).toBe(140);
+        expect(planting.world.productions).toEqual([
+            {
+                id: "production-1",
+                ownerId: "agent-cora",
+                workerId: "agent-cora",
+                units: 1,
+                cost: 10,
+                foodYield: 20,
+                startTick: 2,
+                readyTick: 12,
+                status: "GROWING",
+            },
+        ]);
+
+        for (let tick = 3; tick <= 11; tick++) {
+            simulation.runTick();
+            expect(coraDecisionsAt(tick)).toHaveLength(0);
+        }
+
+        const harvest = simulation.runTick();
+        expect(harvest.harvests.map((h) => h.id)).toEqual(["production-1"]);
+        expect(findAgent(harvest.world, "agent-cora").inventory.food).toBe(30);
+        expect(harvest.world.productions[0].status).toBe("HARVESTED");
+
+        expect(coraDecisionsAt(12)[0].action).toEqual({
+            type: "START_FARMING",
+            agentId: "agent-cora",
+            units: 1,
+        });
+    });
+
+    it("refuses any action from a busy agent", () => {
+        const world = createInitialWorld();
+        const cora = findAgent(world, "agent-cora");
+        cora.land = 1;
+
+        const simulation = new Simulation(world, () => 0.99);
+        simulation.advanceTick([
+            {
+                action: { type: "START_FARMING", agentId: "agent-cora", units: 1 },
+                rationale: "Cora farms.",
+            },
+        ]);
+
+        const result = simulation.advanceTick([
+            {
+                action: { type: "BUY_FROM_SYSTEM", agentId: "agent-cora", quantity: 1 },
+                rationale: "Cora tries to shop while farming.",
+            },
+        ]);
+
+        expect(result.decisions[0].status).toBe("SETTLEMENT_FAILED");
+        expect(result.decisions[0].outcomeMessage).toContain("busy farming until tick 11");
+        expect(findAgent(result.world, "agent-cora").inventory.food).toBe(10);
     });
 
     it("resolves proposals in agent id order, whatever order they arrive in", () => {
@@ -210,9 +289,9 @@ describe("simulation", () => {
         simulation.runTick();
 
         expect(seen).toEqual([
-            { tick: 0, miraFood: 10 },
-            { tick: 0, miraFood: 10 },
-            { tick: 0, miraFood: 10 },
+            { tick: 1, miraFood: 10 },
+            { tick: 1, miraFood: 10 },
+            { tick: 1, miraFood: 10 },
         ]);
     });
 
@@ -235,7 +314,7 @@ describe("simulation", () => {
         });
 
         const mira = findAgent(result.world, "agent-mira");
-        expect(mira.cash).toBe(70);
+        expect(mira.cash).toBe(370);
         expect(mira.inventory.food).toBe(10);
         expect(mira.reputation).toBe(50);
     });
@@ -295,7 +374,7 @@ describe("simulation", () => {
         const cora = findAgent(result.world, "agent-cora");
         expect(result.decisions[0].status).toBe("SETTLEMENT_FAILED");
         expect(result.decisions[0].reputationPenalty).toBe(0);
-        expect(cora.cash).toBe(100);
+        expect(cora.cash).toBe(400);
         expect(cora.inventory.food).toBe(10);
         expect(result.world.system).toEqual(createInitialWorld().system);
     });

@@ -1,14 +1,16 @@
 import type { ActionProposal } from "../types/action.js";
 import type { DecisionRecord } from "../types/decision.js";
-import type { WorldState } from "../types/world.js";
+import type { Production, WorldState } from "../types/world.js";
 import { createWorldSnapshot } from "./worldSnapshot.js";
 import { processAction } from "./actionProcessor.js";
 import { DecisionHistory } from "./decisionHistory.js";
 import { decideAction, type AgentBrain } from "../agents/brain.js";
+import { harvestReadyProductions, isBusy } from "./farming.js";
 
 export interface TickResult {
     world: WorldState;
     decisions: DecisionRecord[];
+    harvests: Production[];
 }
 
 function byAgentId(a: ActionProposal, b: ActionProposal): number {
@@ -27,24 +29,38 @@ export class Simulation {
     ) {}
 
     // One full multi-agent tick:
-    //   1. Observe: take one snapshot of the world.
-    //   2. Decide: every agent with a brain proposes an action
+    //   1. Begin: advance the clock and harvest finished crops.
+    //   2. Observe: take one snapshot of the world.
+    //   3. Decide: every agent who is not busy proposes an action
     //      from that same snapshot.
-    //   3. Resolve: the engine applies the proposals in a fixed order.
+    //   4. Resolve: the engine applies the proposals in a fixed order.
     runTick(): TickResult {
+        const harvests = this.beginTick();
         const observation = createWorldSnapshot(this.world);
         const proposals: ActionProposal[] = [];
 
         for (const agent of observation.agents) {
+            if (isBusy(observation, agent.id)) {
+                continue;
+            }
+
             proposals.push(this.brain(agent, observation));
         }
 
-        return this.advanceTick(proposals);
+        return this.resolve(proposals, harvests);
     }
 
     advanceTick(proposals: ActionProposal[] = []): TickResult {
-        this.world.tick += 1;
+        const harvests = this.beginTick();
+        return this.resolve(proposals, harvests);
+    }
 
+    private beginTick(): Production[] {
+        this.world.tick += 1;
+        return harvestReadyProductions(this.world);
+    }
+
+    private resolve(proposals: ActionProposal[], harvests: Production[]): TickResult {
         const decisions = [...proposals].sort(byAgentId).map((proposal) => {
             const outcome = processAction(
                 this.world,
@@ -59,6 +75,7 @@ export class Simulation {
         return {
             world: createWorldSnapshot(this.world),
             decisions,
+            harvests,
         };
     }
 

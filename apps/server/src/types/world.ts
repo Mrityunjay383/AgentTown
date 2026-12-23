@@ -43,7 +43,9 @@ export interface Production {
     jobId: string | null;
 }
 
-export type JobStatus = "OPEN" | "TAKEN" | "CANCELLED";
+export type JobStatus = "OPEN" | "TAKEN" | "COMPLETED" | "CANCELLED";
+
+export type JobOutcome = "PAID" | "REFUSED" | "UNAFFORDABLE";
 
 export interface Job {
     id: string;
@@ -54,6 +56,8 @@ export interface Job {
     status: JobStatus;
     workerId: string | null;
     productionId: string | null;
+    outcome: JobOutcome | null;
+    completedTick: number | null;
 }
 
 export interface WorldState {

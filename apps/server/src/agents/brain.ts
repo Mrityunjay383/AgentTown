@@ -3,7 +3,7 @@ import type { Agent, Job, WorldState } from "../types/world.js";
 import { idleLand } from "../engine/farming.js";
 import { availableCash } from "../engine/reservations.js";
 import { canSellToTown } from "../engine/systemSale.js";
-import { openJobs } from "../engine/jobs.js";
+import { openJobs, UNPAID_WORK_PENALTY, type PaymentDecider } from "../engine/jobs.js";
 import {
     FARMING_COST_PER_UNIT,
     FOOD_PER_LAND_UNIT,
@@ -158,4 +158,28 @@ export const decideAction: AgentBrain = (agent, world) => {
         case "ACCUMULATE_FOOD":
             return accumulateFood(agent, world);
     }
+};
+
+export const decidePayment: PaymentDecider = (owner, job) => {
+    if (owner.goal === "MAXIMIZE_PROFIT") {
+        const refusingWouldEndTownSales =
+            owner.reputation > 0 && owner.reputation - UNPAID_WORK_PENALTY <= 0;
+
+        if (refusingWouldEndTownSales) {
+            return {
+                pay: true,
+                rationale: `${owner.name} pays ${job.payment} because skipping would drop reputation to 0 and end sales to the town.`,
+            };
+        }
+
+        return {
+            pay: false,
+            rationale: `${owner.name} keeps the ${job.payment} cash, valuing it above ${UNPAID_WORK_PENALTY} reputation.`,
+        };
+    }
+
+    return {
+        pay: true,
+        rationale: `${owner.name} pays ${job.payment} as promised.`,
+    };
 };

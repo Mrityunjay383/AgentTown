@@ -4,13 +4,20 @@ import type { Production, WorldState } from "../types/world.js";
 import { createWorldSnapshot } from "./worldSnapshot.js";
 import { processAction } from "./actionProcessor.js";
 import { DecisionHistory } from "./decisionHistory.js";
-import { decideAction, type AgentBrain } from "../agents/brain.js";
+import { decideAction, decidePayment, type AgentBrain } from "../agents/brain.js";
 import { harvestReadyProductions, isBusy } from "./farming.js";
+import { completeJob, type JobCompletion, type PaymentDecider } from "./jobs.js";
 
 export interface TickResult {
     world: WorldState;
     decisions: DecisionRecord[];
     harvests: Production[];
+    jobCompletions: JobCompletion[];
+}
+
+interface TickStart {
+    harvests: Production[];
+    jobCompletions: JobCompletion[];
 }
 
 function byPriority(reputationOf: Map<string, number>) {
@@ -36,16 +43,18 @@ export class Simulation {
         private readonly world: WorldState,
         private readonly random: () => number = Math.random,
         private readonly brain: AgentBrain = decideAction,
+        private readonly paymentDecider: PaymentDecider = decidePayment,
     ) {}
 
     // One full multi-agent tick:
-    //   1. Begin: advance the clock and harvest finished crops.
+    //   1. Begin: advance the clock, harvest finished crops, and settle
+    //      finished jobs (each owner decides whether to pay their worker).
     //   2. Observe: take one snapshot of the world.
     //   3. Decide: every agent who is not busy proposes an action
     //      from that same snapshot.
     //   4. Resolve: the engine applies the proposals in a fixed order.
     runTick(): TickResult {
-        const harvests = this.beginTick();
+        const start = this.beginTick();
         const observation = createWorldSnapshot(this.world);
         const proposals: ActionProposal[] = [];
 
@@ -57,20 +66,32 @@ export class Simulation {
             proposals.push(this.brain(agent, observation));
         }
 
-        return this.resolve(proposals, harvests);
+        return this.resolve(proposals, start);
     }
 
     advanceTick(proposals: ActionProposal[] = []): TickResult {
-        const harvests = this.beginTick();
-        return this.resolve(proposals, harvests);
+        return this.resolve(proposals, this.beginTick());
     }
 
-    private beginTick(): Production[] {
+    private beginTick(): TickStart {
         this.world.tick += 1;
-        return harvestReadyProductions(this.world);
+
+        const harvests = harvestReadyProductions(this.world);
+        const jobCompletions: JobCompletion[] = [];
+
+        for (const harvest of harvests) {
+            const job = this.world.jobs.find((candidate) => candidate.id === harvest.jobId);
+            const completion = job ? completeJob(this.world, job, this.paymentDecider) : null;
+
+            if (completion) {
+                jobCompletions.push(completion);
+            }
+        }
+
+        return { harvests, jobCompletions };
     }
 
-    private resolve(proposals: ActionProposal[], harvests: Production[]): TickResult {
+    private resolve(proposals: ActionProposal[], start: TickStart): TickResult {
         const reputationOf = new Map(
             this.world.agents.map((agent) => [agent.id, agent.reputation]),
         );
@@ -89,7 +110,8 @@ export class Simulation {
         return {
             world: createWorldSnapshot(this.world),
             decisions,
-            harvests,
+            harvests: start.harvests,
+            jobCompletions: start.jobCompletions,
         };
     }
 

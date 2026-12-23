@@ -33,15 +33,19 @@ export type Production = {
     jobId: string | null;
 };
 
+export type JobOutcome = "PAID" | "REFUSED" | "UNAFFORDABLE";
+
 export type Job = {
     id: string;
     ownerId: string;
     units: number;
     payment: number;
     postedTick: number;
-    status: "OPEN" | "TAKEN" | "CANCELLED";
+    status: "OPEN" | "TAKEN" | "COMPLETED" | "CANCELLED";
     workerId: string | null;
     productionId: string | null;
+    outcome: JobOutcome | null;
+    completedTick: number | null;
 };
 
 export type WorldState = {

@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/engine/initialWorld.js";
-import { acceptJob, cancelJob, openJobs, postJob } from "../src/engine/jobs.js";
+import {
+    acceptJob,
+    cancelJob,
+    completeJob,
+    FINISHED_JOB_FEEDBACK,
+    openJobs,
+    postJob,
+    UNPAID_WORK_PENALTY,
+} from "../src/engine/jobs.js";
+import type { PaymentDecider } from "../src/engine/jobs.js";
 import {
     harvestReadyProductions,
     idleLand,
@@ -43,6 +52,8 @@ describe("job listings", () => {
                 status: "OPEN",
                 workerId: null,
                 productionId: null,
+                outcome: null,
+                completedTick: null,
             },
         ]);
         expect(world.nextJobId).toBe(2);
@@ -246,6 +257,95 @@ describe("job listings", () => {
             acceptJob(world, mira, accept("job-1"));
 
             expect(cancelJob(world, cora, cancel("job-1")).executed).toBe(false);
+        });
+    });
+
+    describe("finishing a job", () => {
+        const alwaysPay: PaymentDecider = () => ({ pay: true, rationale: "pays" });
+        const neverPay: PaymentDecider = () => ({ pay: false, rationale: "keeps it" });
+
+        function takenJob(payment = 25) {
+            const { world, cora, mira } = setup(5);
+            postJob(world, cora, post(2, payment));
+            acceptJob(world, mira, { type: "ACCEPT_JOB", agentId: "agent-mira", jobId: "job-1" });
+            world.tick = 10;
+            return { world, cora, mira, job: world.jobs[0] };
+        }
+
+        it("pays the worker when the owner chooses to pay", () => {
+            const { world, cora, mira, job } = takenJob(25);
+            const coraCash = cora.cash;
+
+            const completion = completeJob(world, job, alwaysPay);
+
+            expect(completion?.outcome).toBe("PAID");
+            expect(cora.cash).toBe(coraCash - 25);
+            expect(mira.cash).toBe(400 + 25);
+            expect(cora.reputation).toBe(50);
+            expect(mira.reputation).toBe(50 + FINISHED_JOB_FEEDBACK);
+            expect(job).toMatchObject({ status: "COMPLETED", outcome: "PAID", completedTick: 10 });
+        });
+
+        it("costs the owner reputation when they refuse, and the worker gets no cash", () => {
+            const { world, cora, mira, job } = takenJob(25);
+            const coraCash = cora.cash;
+
+            const completion = completeJob(world, job, neverPay);
+
+            expect(completion?.outcome).toBe("REFUSED");
+            expect(completion?.rationale).toBe("keeps it");
+            expect(cora.cash).toBe(coraCash);
+            expect(mira.cash).toBe(400);
+            expect(cora.reputation).toBe(50 - UNPAID_WORK_PENALTY);
+            expect(mira.reputation).toBe(50 + FINISHED_JOB_FEEDBACK);
+            expect(job.outcome).toBe("REFUSED");
+        });
+
+        it("treats an owner who cannot pay as not paying, without asking their brain", () => {
+            const { world, cora, mira, job } = takenJob(25);
+            cora.cash = 10;
+            let asked = false;
+            const spy: PaymentDecider = () => {
+                asked = true;
+                return { pay: true, rationale: "pays" };
+            };
+
+            const completion = completeJob(world, job, spy);
+
+            expect(asked).toBe(false);
+            expect(completion?.outcome).toBe("UNAFFORDABLE");
+            expect(cora.cash).toBe(10);
+            expect(mira.cash).toBe(400);
+            expect(cora.reputation).toBe(50 - UNPAID_WORK_PENALTY);
+        });
+
+        it("never drops reputation below 0", () => {
+            const { world, cora, job } = takenJob(25);
+            cora.reputation = 4;
+
+            completeJob(world, job, neverPay);
+
+            expect(cora.reputation).toBe(0);
+        });
+
+        it("only finishes a job that is TAKEN", () => {
+            const { world, cora } = setup(5);
+            postJob(world, cora, post(2));
+
+            expect(completeJob(world, world.jobs[0], alwaysPay)).toBeNull();
+            expect(world.jobs[0].status).toBe("OPEN");
+        });
+
+        it("hands the brain copies, so it cannot change the world", () => {
+            const { world, cora, job } = takenJob(25);
+            const sneaky: PaymentDecider = (owner) => {
+                owner.cash = 0;
+                return { pay: true, rationale: "pays" };
+            };
+
+            completeJob(world, job, sneaky);
+
+            expect(cora.cash).toBeGreaterThan(0);
         });
     });
 });

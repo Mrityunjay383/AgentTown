@@ -31,7 +31,7 @@ export function createInitialWorld(): WorldState {
         reservedCash: 0,
         reputation: 50,
         inventory: { food: 10 },
-        land: 0,
+        land: 5,
     };
 
     return {

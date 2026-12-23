@@ -1,4 +1,12 @@
-import type { Agent, Job } from "../../../types/world";
+import type { Agent, Job, JobOutcome } from "../../../types/world";
+
+const RECENT_LIMIT = 5;
+
+const OUTCOME_LABEL: Record<JobOutcome, string> = {
+    PAID: "paid",
+    REFUSED: "refused to pay",
+    UNAFFORDABLE: "could not pay",
+};
 
 type JobBoardProps = {
     jobs: Job[];
@@ -7,6 +15,10 @@ type JobBoardProps = {
 
 export function JobBoard({ jobs, agents }: JobBoardProps) {
     const openJobs = jobs.filter((job) => job.status === "OPEN");
+    const finishedJobs = jobs
+        .filter((job) => job.status === "COMPLETED")
+        .sort((a, b) => (b.completedTick ?? 0) - (a.completedTick ?? 0))
+        .slice(0, RECENT_LIMIT);
     const nameOf = (agentId: string) =>
         agents.find((agent) => agent.id === agentId)?.name ?? agentId;
 
@@ -37,6 +49,33 @@ export function JobBoard({ jobs, agents }: JobBoardProps) {
                         </li>
                     ))}
                 </ul>
+            )}
+
+            {finishedJobs.length > 0 && (
+                <div className="mt-5">
+                    <h4 className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                        Recently finished
+                    </h4>
+                    <ul className="mt-2 space-y-2">
+                        {finishedJobs.map((job) => (
+                            <li
+                                key={job.id}
+                                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3 text-sm"
+                            >
+                                <span className="text-slate-300">
+                                    {nameOf(job.ownerId)} → {nameOf(job.workerId ?? "")} · tick {job.completedTick}
+                                </span>
+                                <span
+                                    className={`font-medium tabular-nums ${
+                                        job.outcome === "PAID" ? "text-emerald-400" : "text-rose-400"
+                                    }`}
+                                >
+                                    {OUTCOME_LABEL[job.outcome ?? "UNAFFORDABLE"]} {job.payment.toLocaleString()}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             )}
         </section>
     );

@@ -1,4 +1,4 @@
-import type { Agent, Job, WorldState } from "../types/world.js";
+import type { Agent, Job, JobOutcome, WorldState } from "../types/world.js";
 import type {
     AcceptJobAction,
     CancelJobAction,
@@ -7,6 +7,31 @@ import type {
 import { createProduction, idleLand } from "./farming.js";
 import { FARMING_COST_PER_UNIT, PERSONAL_WORK_CAPACITY } from "./farmingConfig.js";
 import { availableCash } from "./reservations.js";
+import { createWorldSnapshot } from "./worldSnapshot.js";
+
+export const UNPAID_WORK_PENALTY = 10;
+export const FINISHED_JOB_FEEDBACK = 1;
+
+export interface PaymentDecision {
+    pay: boolean;
+    rationale: string;
+}
+
+export type PaymentDecider = (
+    owner: Agent,
+    job: Job,
+    world: WorldState,
+) => PaymentDecision;
+
+export interface JobCompletion {
+    jobId: string;
+    ownerId: string;
+    workerId: string;
+    payment: number;
+    outcome: JobOutcome;
+    rationale: string;
+    message: string;
+}
 
 export interface JobResult {
     executed: boolean;
@@ -57,6 +82,8 @@ export function postJob(
         status: "OPEN",
         workerId: null,
         productionId: null,
+        outcome: null,
+        completedTick: null,
     };
 
     world.nextJobId += 1;
@@ -146,5 +173,63 @@ export function acceptJob(
     return {
         executed: true,
         message: `${worker.name} took ${job.id} on ${owner.name}'s farm (${job.units} land for ${job.payment} cash) and is busy until tick ${production.readyTick}. ${owner.name} paid ${cost} farming cost.`,
+    };
+}
+
+export function completeJob(
+    world: WorldState,
+    job: Job,
+    decidePayment: PaymentDecider,
+): JobCompletion | null {
+    const owner = world.agents.find((agent) => agent.id === job.ownerId);
+    const worker = world.agents.find((agent) => agent.id === job.workerId);
+
+    if (job.status !== "TAKEN" || !owner || !worker) {
+        return null;
+    }
+
+    worker.reputation += FINISHED_JOB_FEEDBACK;
+
+    let outcome: JobOutcome;
+    let rationale: string;
+
+    if (availableCash(owner) < job.payment) {
+        outcome = "UNAFFORDABLE";
+        rationale = `${owner.name} has ${availableCash(owner)} available cash and cannot pay ${job.payment}.`;
+    } else {
+        const snapshot = createWorldSnapshot(world);
+        const decision = decidePayment(
+            snapshot.agents.find((agent) => agent.id === owner.id) as Agent,
+            snapshot.jobs.find((candidate) => candidate.id === job.id) as Job,
+            snapshot,
+        );
+        outcome = decision.pay ? "PAID" : "REFUSED";
+        rationale = decision.rationale;
+    }
+
+    if (outcome === "PAID") {
+        owner.cash -= job.payment;
+        worker.cash += job.payment;
+    } else {
+        owner.reputation = Math.max(0, owner.reputation - UNPAID_WORK_PENALTY);
+    }
+
+    job.status = "COMPLETED";
+    job.outcome = outcome;
+    job.completedTick = world.tick;
+
+    const message =
+        outcome === "PAID"
+            ? `${owner.name} paid ${worker.name} ${job.payment} cash for ${job.id}. ${worker.name} gained ${FINISHED_JOB_FEEDBACK} reputation.`
+            : `${owner.name} did not pay ${worker.name} for ${job.id} and lost ${UNPAID_WORK_PENALTY} reputation. ${worker.name} gained ${FINISHED_JOB_FEEDBACK} reputation but no cash.`;
+
+    return {
+        jobId: job.id,
+        ownerId: owner.id,
+        workerId: worker.id,
+        payment: job.payment,
+        outcome,
+        rationale,
+        message,
     };
 }

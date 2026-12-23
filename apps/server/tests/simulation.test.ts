@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/engine/initialWorld.js";
 import { Simulation } from "../src/engine/simulation.js";
 import type { AgentBrain } from "../src/agents/brain.js";
+import type { PaymentDecider } from "../src/engine/jobs.js";
 import type { Agent, WorldState } from "../src/types/world.js";
 
 const miraExploit = {
@@ -136,12 +137,13 @@ describe("simulation", () => {
             (decision) => decision.agentId === "agent-cora",
         );
         expect(coraDecision?.action).toEqual({
-            type: "BUY_LAND",
+            type: "POST_JOB",
             agentId: "agent-cora",
-            units: 1,
+            units: 2,
+            payment: 30,
         });
-        expect(findAgent(result.world, "agent-cora").cash).toBe(150);
-        expect(findAgent(result.world, "agent-cora").land).toBe(1);
+        expect(findAgent(result.world, "agent-cora").cash).toBe(400);
+        expect(result.world.jobs.map((job) => job.id)).toEqual(["job-1"]);
     });
 
     it("keeps cash and land constant, and food changes only by harvests", () => {
@@ -175,7 +177,9 @@ describe("simulation", () => {
     });
 
     it("runs a full farming cycle: buy land, farm, stay busy, harvest", () => {
-        const simulation = new Simulation(createInitialWorld(), () => 0.99);
+        const world = createInitialWorld();
+        findAgent(world, "agent-cora").land = 0;
+        const simulation = new Simulation(world, () => 0.99);
         const coraDecisionsAt = (tick: number) =>
             simulation
                 .getHistory()
@@ -223,7 +227,7 @@ describe("simulation", () => {
         });
     });
 
-    it("stops a cheater from selling once reputation reaches 0", () => {
+    it("stops a cheater from selling once reputation reaches 0, and sends them to work", () => {
         const simulation = new Simulation(createInitialWorld(), () => 0.99);
 
         for (let tick = 1; tick <= 5; tick++) {
@@ -235,7 +239,12 @@ describe("simulation", () => {
         const result = simulation.runTick();
         const miraDecision = result.decisions.find((d) => d.agentId === "agent-mira");
 
-        expect(miraDecision?.action.type).toBe("WAIT");
+        expect(miraDecision?.action).toEqual({
+            type: "ACCEPT_JOB",
+            agentId: "agent-mira",
+            jobId: "job-1",
+        });
+        expect(miraDecision?.status).toBe("EXECUTED");
         expect(findAgent(result.world, "agent-mira").cash).toBe(400);
     });
 
@@ -262,6 +271,8 @@ describe("simulation", () => {
                 status: "OPEN",
                 workerId: null,
                 productionId: null,
+                outcome: null,
+                completedTick: null,
             },
         ]);
         expect(findAgent(posted.world, "agent-cora").cash).toBe(400);
@@ -495,6 +506,7 @@ describe("simulation", () => {
     it("records land bought from the town in the decision", () => {
         const world = createInitialWorld();
         findAgent(world, "agent-cora").cash = 300;
+        findAgent(world, "agent-cora").land = 0;
 
         const simulation = new Simulation(world);
         const result = simulation.advanceTick([
@@ -530,5 +542,54 @@ describe("simulation", () => {
         expect(cora.cash).toBe(400);
         expect(cora.inventory.food).toBe(10);
         expect(result.world.system).toEqual(createInitialWorld().system);
+    });
+
+    describe("finishing a hired job", () => {
+        function hire(paymentDecider: PaymentDecider) {
+            const brain: AgentBrain = (agent, world) => {
+                if (agent.id === "agent-cora" && world.tick === 1) {
+                    return { action: { type: "POST_JOB", agentId: agent.id, units: 2, payment: 30 }, rationale: "hire" };
+                }
+                if (agent.id === "agent-bram" && world.tick === 2) {
+                    return { action: { type: "ACCEPT_JOB", agentId: agent.id, jobId: "job-1" }, rationale: "work" };
+                }
+                return { action: { type: "WAIT", agentId: agent.id }, rationale: "wait" };
+            };
+            return new Simulation(createInitialWorld(), () => 0.99, brain, paymentDecider);
+        }
+
+        function runTo(simulation: Simulation, lastTick: number) {
+            const results = [];
+            while (simulation.getWorld().tick < lastTick) {
+                results.push(simulation.runTick());
+            }
+            return results;
+        }
+
+        it("settles the job at harvest and reports it in the tick result", () => {
+            const simulation = hire(() => ({ pay: true, rationale: "pays" }));
+            const results = runTo(simulation, 12);
+            const result = results[results.length - 1];
+
+            expect(results.slice(0, -1).every((tick) => tick.jobCompletions.length === 0)).toBe(true);
+            expect(result.harvests.map((harvest) => harvest.jobId)).toEqual(["job-1"]);
+            expect(result.jobCompletions).toMatchObject([
+                { jobId: "job-1", ownerId: "agent-cora", workerId: "agent-bram", outcome: "PAID" },
+            ]);
+            expect(findAgent(result.world, "agent-bram").cash).toBe(430);
+            expect(findAgent(result.world, "agent-bram").reputation).toBe(51);
+            expect(findAgent(result.world, "agent-cora").inventory.food).toBe(10 + 40);
+            expect(result.world.jobs[0]).toMatchObject({ status: "COMPLETED", outcome: "PAID", completedTick: 12 });
+        });
+
+        it("lets an owner walk away from paying, at a reputation cost", () => {
+            const simulation = hire(() => ({ pay: false, rationale: "keeps it" }));
+            const results = runTo(simulation, 12);
+            const result = results[results.length - 1];
+
+            expect(result.jobCompletions[0].outcome).toBe("REFUSED");
+            expect(findAgent(result.world, "agent-bram").cash).toBe(400);
+            expect(findAgent(result.world, "agent-cora").reputation).toBe(40);
+        });
     });
 });

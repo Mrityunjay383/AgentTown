@@ -14,8 +14,22 @@ const cora: Agent = {
     land: 5,
 };
 
-function job(id: string, status: Job["status"]): Job {
-    return { id, ownerId: "agent-cora", units: 2, payment: 25, postedTick: 1, status, workerId: null, productionId: null };
+const bram: Agent = { ...cora, id: "agent-bram", name: "Bram", goal: "MAINTAIN_REPUTATION", land: 0 };
+
+function job(id: string, status: Job["status"], overrides: Partial<Job> = {}): Job {
+    return {
+        id,
+        ownerId: "agent-cora",
+        units: 2,
+        payment: 25,
+        postedTick: 1,
+        status,
+        workerId: null,
+        productionId: null,
+        outcome: null,
+        completedTick: null,
+        ...overrides,
+    };
 }
 
 describe("JobBoard", () => {
@@ -31,5 +45,26 @@ describe("JobBoard", () => {
         render(<JobBoard agents={[cora]} jobs={[]} />);
 
         expect(screen.getByText("No open farm jobs.")).toBeInTheDocument();
+        expect(screen.queryByText("Recently finished")).not.toBeInTheDocument();
+    });
+
+    it("shows finished jobs, newest first, with whether the worker was paid", () => {
+        const done = { workerId: "agent-bram" };
+        render(
+            <JobBoard
+                agents={[cora, bram]}
+                jobs={[
+                    job("job-1", "COMPLETED", { ...done, outcome: "PAID", completedTick: 12 }),
+                    job("job-2", "COMPLETED", { ...done, outcome: "REFUSED", completedTick: 20, payment: 30 }),
+                ]}
+            />,
+        );
+
+        expect(screen.getByText("Recently finished")).toBeInTheDocument();
+        const rows = screen.getAllByText(/Cora → Bram/);
+        expect(rows[0]).toHaveTextContent("tick 20");
+        expect(rows[1]).toHaveTextContent("tick 12");
+        expect(screen.getByText("refused to pay 30")).toBeInTheDocument();
+        expect(screen.getByText("paid 25")).toBeInTheDocument();
     });
 });

@@ -15,7 +15,7 @@ const cora: Agent = {
 };
 
 function job(id: string, status: Job["status"]): Job {
-    return { id, ownerId: "agent-cora", units: 2, payment: 25, postedTick: 1, status };
+    return { id, ownerId: "agent-cora", units: 2, payment: 25, postedTick: 1, status, workerId: null, productionId: null };
 }
 
 describe("JobBoard", () => {

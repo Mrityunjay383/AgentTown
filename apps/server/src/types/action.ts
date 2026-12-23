@@ -35,6 +35,12 @@ export interface CancelJobAction {
     jobId: string;
 }
 
+export interface AcceptJobAction {
+    type: "ACCEPT_JOB";
+    agentId: string;
+    jobId: string;
+}
+
 export interface WaitAction {
     type: "WAIT";
     agentId: string;
@@ -47,6 +53,7 @@ export type AgentAction =
     | StartFarmingAction
     | PostJobAction
     | CancelJobAction
+    | AcceptJobAction
     | WaitAction;
 
 export interface ActionProposal {

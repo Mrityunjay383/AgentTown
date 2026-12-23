@@ -40,9 +40,10 @@ export interface Production {
     startTick: number;
     readyTick: number;
     status: ProductionStatus;
+    jobId: string | null;
 }
 
-export type JobStatus = "OPEN" | "CANCELLED";
+export type JobStatus = "OPEN" | "TAKEN" | "CANCELLED";
 
 export interface Job {
     id: string;
@@ -51,6 +52,8 @@ export interface Job {
     payment: number;
     postedTick: number;
     status: JobStatus;
+    workerId: string | null;
+    productionId: string | null;
 }
 
 export interface WorldState {

@@ -3,9 +3,10 @@ import type { Agent, Production } from "../../../types/world";
 type AgentCardProps = {
     agent: Agent;
     currentWork?: Production;
+    employerName?: string;
 };
 
-export function AgentCard({ agent, currentWork }: AgentCardProps) {
+export function AgentCard({ agent, currentWork, employerName }: AgentCardProps) {
     const reputationColor =
         agent.reputation >= 70
             ? "text-emerald-400"
@@ -31,7 +32,9 @@ export function AgentCard({ agent, currentWork }: AgentCardProps) {
 
                 {currentWork ? (
                     <span className="shrink-0 rounded-full border border-amber-800/70 bg-amber-950/50 px-3 py-1 text-xs font-medium text-amber-400">
-                        Farming {currentWork.units} land · harvest at tick {currentWork.readyTick}
+                        {currentWork.ownerId === agent.id
+                            ? `Farming ${currentWork.units} land · harvest at tick ${currentWork.readyTick}`
+                            : `Working on ${employerName ?? "another"}'s farm · done at tick ${currentWork.readyTick}`}
                     </span>
                 ) : (
                     <span className="shrink-0 rounded-full border border-emerald-800/70 bg-emerald-950/50 px-3 py-1 text-xs font-medium text-emerald-400">

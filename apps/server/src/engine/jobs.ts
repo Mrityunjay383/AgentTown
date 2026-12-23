@@ -1,7 +1,12 @@
 import type { Agent, Job, WorldState } from "../types/world.js";
-import type { CancelJobAction, PostJobAction } from "../types/action.js";
-import { idleLand } from "./farming.js";
-import { PERSONAL_WORK_CAPACITY } from "./farmingConfig.js";
+import type {
+    AcceptJobAction,
+    CancelJobAction,
+    PostJobAction,
+} from "../types/action.js";
+import { createProduction, idleLand } from "./farming.js";
+import { FARMING_COST_PER_UNIT, PERSONAL_WORK_CAPACITY } from "./farmingConfig.js";
+import { availableCash } from "./reservations.js";
 
 export interface JobResult {
     executed: boolean;
@@ -50,6 +55,8 @@ export function postJob(
         payment: action.payment,
         postedTick: world.tick,
         status: "OPEN",
+        workerId: null,
+        productionId: null,
     };
 
     world.nextJobId += 1;
@@ -85,5 +92,59 @@ export function cancelJob(
     return {
         executed: true,
         message: `${owner.name} cancelled ${job.id}; its ${job.units} land is idle again.`,
+    };
+}
+
+export function acceptJob(
+    world: WorldState,
+    worker: Agent,
+    action: AcceptJobAction,
+): JobResult {
+    const job = world.jobs.find((candidate) => candidate.id === action.jobId);
+
+    if (!job) {
+        return fail(`Job not taken: ${action.jobId} does not exist.`);
+    }
+
+    if (job.status !== "OPEN") {
+        return fail(`Job not taken: ${job.id} is no longer open.`);
+    }
+
+    if (job.ownerId === worker.id) {
+        return fail(`Job not taken: ${worker.name} cannot take their own job.`);
+    }
+
+    const owner = world.agents.find((agent) => agent.id === job.ownerId);
+
+    if (!owner) {
+        return fail(`Job not taken: the owner of ${job.id} no longer exists.`);
+    }
+
+    const cost = job.units * FARMING_COST_PER_UNIT;
+
+    if (cost > availableCash(owner)) {
+        return fail(
+            `Job not taken: ${owner.name} has ${availableCash(owner)} available cash and cannot pay the ${cost} farming cost.`,
+        );
+    }
+
+    owner.cash -= cost;
+    world.system.cash += cost;
+
+    const production = createProduction(world, {
+        ownerId: owner.id,
+        workerId: worker.id,
+        units: job.units,
+        cost,
+        jobId: job.id,
+    });
+
+    job.status = "TAKEN";
+    job.workerId = worker.id;
+    job.productionId = production.id;
+
+    return {
+        executed: true,
+        message: `${worker.name} took ${job.id} on ${owner.name}'s farm (${job.units} land for ${job.payment} cash) and is busy until tick ${production.readyTick}. ${owner.name} paid ${cost} farming cost.`,
     };
 }

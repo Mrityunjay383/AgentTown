@@ -40,7 +40,9 @@ export function DecisionDetailsModal({
                             ? `Post a job to farm ${String(action.units ?? "—")} land for ${String(action.payment ?? "—")} cash`
                             : action.type === "CANCEL_JOB"
                                 ? `Cancel ${String(action.jobId ?? "a job")}`
-                                : action.type.replaceAll("_", " ");
+                                : action.type === "ACCEPT_JOB"
+                                    ? `Take ${String(action.jobId ?? "a job")}`
+                                    : action.type.replaceAll("_", " ");
 
     const statusStyles: Record<string, string> = {
         EXECUTED:

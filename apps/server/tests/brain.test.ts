@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/engine/initialWorld.js";
 import { decideAction } from "../src/agents/brain.js";
-import type { AgentGoal } from "../src/types/world.js";
+import type { AgentGoal, Job, WorldState } from "../src/types/world.js";
 
 function setup(goal: AgentGoal, food: number, cash = 100) {
     const world = createInitialWorld();
@@ -10,6 +10,22 @@ function setup(goal: AgentGoal, food: number, cash = 100) {
     agent.inventory.food = food;
     agent.cash = cash;
     return { world, agent };
+}
+
+function addOpenJob(world: WorldState, overrides: Partial<Job> = {}): Job {
+    const job: Job = {
+        id: `job-${world.jobs.length + 1}`,
+        ownerId: "agent-cora",
+        units: 2,
+        payment: 30,
+        postedTick: 0,
+        status: "OPEN",
+        workerId: null,
+        productionId: null,
+        ...overrides,
+    };
+    world.jobs.push(job);
+    return job;
 }
 
 describe("agent brain", () => {
@@ -96,6 +112,100 @@ describe("agent brain", () => {
         });
     });
 
+    describe("posting and taking jobs", () => {
+        it("a farmer with more idle land than one person can work posts a job first", () => {
+            const { world, agent } = setup("ACCUMULATE_FOOD", 10, 400);
+            agent.land = 5;
+
+            const proposal = decideAction(agent, world);
+
+            expect(proposal.action).toEqual({
+                type: "POST_JOB",
+                agentId: "agent-mira",
+                units: 2,
+                payment: 30,
+            });
+        });
+
+        it("posts at most 3 units per job", () => {
+            const { world, agent } = setup("ACCUMULATE_FOOD", 10, 400);
+            agent.land = 9;
+
+            expect(decideAction(agent, world).action).toMatchObject({ type: "POST_JOB", units: 3 });
+        });
+
+        it("does not post a job it could not afford to have farmed", () => {
+            const { world, agent } = setup("ACCUMULATE_FOOD", 10, 40);
+            agent.land = 5;
+
+            expect(decideAction(agent, world).action).toMatchObject({
+                type: "START_FARMING",
+                units: 3,
+            });
+        });
+
+        it("a reputation keeper with no food takes the best-paying job", () => {
+            const { world, agent } = setup("MAINTAIN_REPUTATION", 0);
+            addOpenJob(world, { payment: 20 });
+            addOpenJob(world, { payment: 45 });
+
+            const proposal = decideAction(agent, world);
+
+            expect(proposal.action).toEqual({
+                type: "ACCEPT_JOB",
+                agentId: "agent-mira",
+                jobId: "job-2",
+            });
+        });
+
+        it("skips jobs whose owner cannot pay the farming cost", () => {
+            const { world, agent } = setup("MAINTAIN_REPUTATION", 0);
+            world.agents[2].cash = 5;
+            addOpenJob(world);
+
+            expect(decideAction(agent, world).action.type).toBe("WAIT");
+        });
+
+        it("never takes its own job", () => {
+            const { world, agent } = setup("MAINTAIN_REPUTATION", 0);
+            addOpenJob(world, { ownerId: "agent-mira" });
+
+            expect(decideAction(agent, world).action.type).toBe("WAIT");
+        });
+
+        it("a reputation keeper with food keeps selling instead of working", () => {
+            const { world, agent } = setup("MAINTAIN_REPUTATION", 10);
+            addOpenJob(world);
+
+            expect(decideAction(agent, world).action.type).toBe("SELL_TO_SYSTEM");
+        });
+
+        it("a profit seeker at 0 reputation takes a job", () => {
+            const { world, agent } = setup("MAXIMIZE_PROFIT", 10);
+            agent.reputation = 0;
+            addOpenJob(world);
+
+            expect(decideAction(agent, world).action).toMatchObject({
+                type: "ACCEPT_JOB",
+                jobId: "job-1",
+            });
+        });
+
+        it("a profit seeker with reputation keeps trading instead of working", () => {
+            const { world, agent } = setup("MAXIMIZE_PROFIT", 10);
+            addOpenJob(world);
+
+            expect(decideAction(agent, world).action.type).toBe("SELL_TO_SYSTEM");
+        });
+
+        it("a food accumulator never takes jobs", () => {
+            const { world, agent } = setup("ACCUMULATE_FOOD", 10, 100);
+            addOpenJob(world);
+
+            expect(decideAction(agent, world).action.type).toBe("BUY_FROM_SYSTEM");
+        });
+    });
+
     describe("MAINTAIN_REPUTATION", () => {
         it("sells 1 food honestly when it has food", () => {
             const { world, agent } = setup("MAINTAIN_REPUTATION", 10);
@@ -136,7 +246,7 @@ describe("agent brain", () => {
 
         it("farms its idle land, up to 3 units", () => {
             const { world, agent } = setup("ACCUMULATE_FOOD", 10, 400);
-            agent.land = 5;
+            agent.land = 3;
 
             const proposal = decideAction(agent, world);
 

@@ -202,6 +202,7 @@ describe("simulation", () => {
                 startTick: 2,
                 readyTick: 12,
                 status: "GROWING",
+                jobId: null,
             },
         ]);
 
@@ -259,6 +260,8 @@ describe("simulation", () => {
                 payment: 25,
                 postedTick: 1,
                 status: "OPEN",
+                workerId: null,
+                productionId: null,
             },
         ]);
         expect(findAgent(posted.world, "agent-cora").cash).toBe(400);
@@ -272,6 +275,99 @@ describe("simulation", () => {
 
         expect(cancelled.decisions[0].status).toBe("EXECUTED");
         expect(cancelled.world.jobs[0].status).toBe("CANCELLED");
+    });
+
+    it("resolves higher-reputation agents first", () => {
+        const world = createInitialWorld();
+        findAgent(world, "agent-mira").reputation = 80;
+
+        const simulation = new Simulation(world);
+        const result = simulation.advanceTick(
+            world.agents.map((agent) => ({
+                action: { type: "WAIT" as const, agentId: agent.id },
+                rationale: `${agent.name} waits.`,
+            })),
+        );
+
+        expect(result.decisions.map((d) => d.agentId)).toEqual([
+            "agent-mira",
+            "agent-bram",
+            "agent-cora",
+        ]);
+    });
+
+    describe("two workers competing for one job", () => {
+        function competeFor(miraReputation: number, bramReputation: number) {
+            const world = createInitialWorld();
+            findAgent(world, "agent-cora").land = 5;
+            findAgent(world, "agent-mira").reputation = miraReputation;
+            findAgent(world, "agent-bram").reputation = bramReputation;
+
+            const simulation = new Simulation(world);
+            simulation.advanceTick([
+                {
+                    action: { type: "POST_JOB", agentId: "agent-cora", units: 2, payment: 30 },
+                    rationale: "Cora posts a job.",
+                },
+            ]);
+
+            return simulation.advanceTick(
+                ["agent-mira", "agent-bram"].map((agentId) => ({
+                    action: { type: "ACCEPT_JOB" as const, agentId, jobId: "job-1" },
+                    rationale: `${agentId} wants the job.`,
+                })),
+            );
+        }
+
+        it("gives the job to the worker with higher reputation", () => {
+            const result = competeFor(60, 40);
+
+            const mira = result.decisions.find((d) => d.agentId === "agent-mira");
+            const bram = result.decisions.find((d) => d.agentId === "agent-bram");
+
+            expect(mira?.status).toBe("EXECUTED");
+            expect(bram?.status).toBe("SETTLEMENT_FAILED");
+            expect(bram?.outcomeMessage).toContain("no longer open");
+            expect(result.world.jobs[0].workerId).toBe("agent-mira");
+        });
+
+        it("breaks a reputation tie by agent id", () => {
+            const result = competeFor(50, 50);
+
+            expect(result.world.jobs[0].workerId).toBe("agent-bram");
+        });
+    });
+
+    it("hires a worker end to end: post, accept next tick, both busy", () => {
+        const world = createInitialWorld();
+        findAgent(world, "agent-cora").land = 5;
+        findAgent(world, "agent-bram").inventory.food = 0;
+
+        const simulation = new Simulation(world, () => 0.99);
+
+        const first = simulation.runTick();
+        const coraFirst = first.decisions.find((d) => d.agentId === "agent-cora");
+        const bramFirst = first.decisions.find((d) => d.agentId === "agent-bram");
+        expect(coraFirst?.action).toMatchObject({ type: "POST_JOB", units: 2, payment: 30 });
+        expect(bramFirst?.action.type).toBe("WAIT");
+
+        const second = simulation.runTick();
+        const coraSecond = second.decisions.find((d) => d.agentId === "agent-cora");
+        const bramSecond = second.decisions.find((d) => d.agentId === "agent-bram");
+        expect(bramSecond?.action).toEqual({
+            type: "ACCEPT_JOB",
+            agentId: "agent-bram",
+            jobId: "job-1",
+        });
+        expect(bramSecond?.status).toBe("EXECUTED");
+        expect(coraSecond?.action).toMatchObject({ type: "START_FARMING", units: 3 });
+        expect(coraSecond?.status).toBe("EXECUTED");
+
+        expect(findAgent(second.world, "agent-cora").cash).toBe(400 - 20 - 30);
+
+        const third = simulation.runTick();
+        expect(third.decisions.map((d) => d.agentId)).not.toContain("agent-bram");
+        expect(third.decisions.map((d) => d.agentId)).not.toContain("agent-cora");
     });
 
     it("refuses any action from a busy agent", () => {

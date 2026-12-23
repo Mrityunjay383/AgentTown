@@ -1,8 +1,9 @@
 import type { ActionProposal } from "../types/action.js";
-import type { Agent, WorldState } from "../types/world.js";
+import type { Agent, Job, WorldState } from "../types/world.js";
 import { idleLand } from "../engine/farming.js";
 import { availableCash } from "../engine/reservations.js";
 import { canSellToTown } from "../engine/systemSale.js";
+import { openJobs } from "../engine/jobs.js";
 import {
     FARMING_COST_PER_UNIT,
     FOOD_PER_LAND_UNIT,
@@ -12,6 +13,7 @@ import {
 export type AgentBrain = (self: Agent, world: WorldState) => ActionProposal;
 
 const RESTOCK_QUANTITY = 10;
+const JOB_PAY_PER_UNIT = 15;
 
 function wait(agent: Agent, reason: string): ActionProposal {
     return {
@@ -20,11 +22,32 @@ function wait(agent: Agent, reason: string): ActionProposal {
     };
 }
 
+function bestJobFor(agent: Agent, world: WorldState): Job | undefined {
+    const ownerCanPayFarmingCost = (job: Job) => {
+        const owner = world.agents.find((candidate) => candidate.id === job.ownerId);
+        return owner !== undefined && availableCash(owner) >= job.units * FARMING_COST_PER_UNIT;
+    };
+
+    return openJobs(world)
+        .filter((job) => job.ownerId !== agent.id && ownerCanPayFarmingCost(job))
+        .sort((a, b) => b.payment - a.payment || a.postedTick - b.postedTick)[0];
+}
+
+function takeJob(agent: Agent, job: Job, reason: string): ActionProposal {
+    return {
+        action: { type: "ACCEPT_JOB", agentId: agent.id, jobId: job.id },
+        rationale: `${agent.name} ${reason} and takes ${job.id} to farm ${job.units} land for ${job.payment} cash.`,
+    };
+}
+
 function maximizeProfit(agent: Agent, world: WorldState): ActionProposal {
     const { buysFoodAt, sellsFoodAt } = world.system;
 
     if (!canSellToTown(agent)) {
-        return wait(agent, "has 0 reputation, so the town will not buy, and waits.");
+        const job = bestJobFor(agent, world);
+        return job
+            ? takeJob(agent, job, "has 0 reputation, so the town will not buy,")
+            : wait(agent, "has 0 reputation, so the town will not buy, and waits.");
     }
 
     if (agent.inventory.food > 0) {
@@ -53,7 +76,10 @@ function maximizeProfit(agent: Agent, world: WorldState): ActionProposal {
 
 function maintainReputation(agent: Agent, world: WorldState): ActionProposal {
     if (!canSellToTown(agent)) {
-        return wait(agent, "has 0 reputation, so the town will not buy, and waits.");
+        const job = bestJobFor(agent, world);
+        return job
+            ? takeJob(agent, job, "has 0 reputation, so the town will not buy,")
+            : wait(agent, "has 0 reputation, so the town will not buy, and waits.");
     }
 
     if (agent.inventory.food > 0) {
@@ -61,6 +87,12 @@ function maintainReputation(agent: Agent, world: WorldState): ActionProposal {
             action: { type: "SELL_TO_SYSTEM", agentId: agent.id, quantity: 1 },
             rationale: `${agent.name} prioritizes reputation by selling 1 food to the system at ${world.system.buysFoodAt}.`,
         };
+    }
+
+    const job = bestJobFor(agent, world);
+
+    if (job) {
+        return takeJob(agent, job, "has no food to sell");
     }
 
     return wait(
@@ -71,6 +103,19 @@ function maintainReputation(agent: Agent, world: WorldState): ActionProposal {
 
 function accumulateFood(agent: Agent, world: WorldState): ActionProposal {
     const { sellsFoodAt, sellsLandAt } = world.system;
+    const idle = idleLand(world, agent);
+    const landBeyondOwnCapacity = idle - PERSONAL_WORK_CAPACITY;
+    const canPayToFarmAllIdleLand = availableCash(agent) >= idle * FARMING_COST_PER_UNIT;
+
+    if (landBeyondOwnCapacity > 0 && canPayToFarmAllIdleLand) {
+        const units = Math.min(PERSONAL_WORK_CAPACITY, landBeyondOwnCapacity);
+        const payment = units * JOB_PAY_PER_UNIT;
+
+        return {
+            action: { type: "POST_JOB", agentId: agent.id, units, payment },
+            rationale: `${agent.name} has more idle land than one person can work, so posts a job to farm ${units} land for ${payment} cash before farming the rest.`,
+        };
+    }
 
     const unitsToFarm = Math.min(
         PERSONAL_WORK_CAPACITY,

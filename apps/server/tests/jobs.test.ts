@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../src/engine/initialWorld.js";
-import { cancelJob, openJobs, postJob } from "../src/engine/jobs.js";
-import { idleLand, startFarming } from "../src/engine/farming.js";
+import { acceptJob, cancelJob, openJobs, postJob } from "../src/engine/jobs.js";
+import {
+    harvestReadyProductions,
+    idleLand,
+    isBusy,
+    startFarming,
+} from "../src/engine/farming.js";
 import type { Agent, WorldState } from "../src/types/world.js";
 
 function setup(land: number): { world: WorldState; cora: Agent; mira: Agent } {
@@ -36,6 +41,8 @@ describe("job listings", () => {
                 payment: 25,
                 postedTick: 3,
                 status: "OPEN",
+                workerId: null,
+                productionId: null,
             },
         ]);
         expect(world.nextJobId).toBe(2);
@@ -129,5 +136,116 @@ describe("job listings", () => {
 
         expect(cancelJob(world, cora, cancel("job-1")).message).toContain("no longer open");
         expect(cancelJob(world, cora, cancel("job-9")).message).toContain("does not exist");
+    });
+
+    describe("accepting a job", () => {
+        function accept(jobId: string, agentId = "agent-mira") {
+            return { type: "ACCEPT_JOB" as const, agentId, jobId };
+        }
+
+        it("starts production on the owner's land, worked by the worker", () => {
+            const { world, cora, mira } = setup(5);
+            postJob(world, cora, post(2, 25));
+            world.tick = 4;
+
+            const result = acceptJob(world, mira, accept("job-1"));
+
+            expect(result.executed).toBe(true);
+            expect(world.productions).toEqual([
+                {
+                    id: "production-1",
+                    ownerId: "agent-cora",
+                    workerId: "agent-mira",
+                    units: 2,
+                    cost: 20,
+                    foodYield: 40,
+                    startTick: 4,
+                    readyTick: 14,
+                    status: "GROWING",
+                    jobId: "job-1",
+                },
+            ]);
+            expect(world.jobs[0]).toMatchObject({
+                status: "TAKEN",
+                workerId: "agent-mira",
+                productionId: "production-1",
+            });
+        });
+
+        it("charges the farming cost to the owner, not the worker, and moves no pay yet", () => {
+            const { world, cora, mira } = setup(5);
+            postJob(world, cora, post(2, 25));
+
+            acceptJob(world, mira, accept("job-1"));
+
+            expect(cora.cash).toBe(380);
+            expect(world.system.cash).toBe(10_020);
+            expect(mira.cash).toBe(400);
+        });
+
+        it("makes the worker busy but not the owner, and the land is no longer idle", () => {
+            const { world, cora, mira } = setup(5);
+            postJob(world, cora, post(2));
+
+            acceptJob(world, mira, accept("job-1"));
+
+            expect(isBusy(world, "agent-mira")).toBe(true);
+            expect(isBusy(world, "agent-cora")).toBe(false);
+            expect(idleLand(world, cora)).toBe(3);
+        });
+
+        it("gives the harvest to the owner, not the worker", () => {
+            const { world, cora, mira } = setup(5);
+            postJob(world, cora, post(2));
+            acceptJob(world, mira, accept("job-1"));
+
+            world.tick = 10;
+            harvestReadyProductions(world);
+
+            expect(cora.inventory.food).toBe(50);
+            expect(mira.inventory.food).toBe(10);
+            expect(isBusy(world, "agent-mira")).toBe(false);
+        });
+
+        it("refuses when the owner cannot pay the farming cost, changing nothing", () => {
+            const { world, cora, mira } = setup(5);
+            postJob(world, cora, post(2));
+            cora.cash = 15;
+
+            const result = acceptJob(world, mira, accept("job-1"));
+
+            expect(result.executed).toBe(false);
+            expect(result.message).toContain("cannot pay the 20 farming cost");
+            expect(world.jobs[0].status).toBe("OPEN");
+            expect(world.productions).toHaveLength(0);
+            expect(cora.cash).toBe(15);
+        });
+
+        it("refuses the owner's own job, a taken job, and a missing job", () => {
+            const { world, cora, mira } = setup(5);
+            postJob(world, cora, post(2));
+
+            expect(acceptJob(world, cora, accept("job-1", "agent-cora")).message).toContain(
+                "own job",
+            );
+
+            acceptJob(world, mira, accept("job-1"));
+            const bram = world.agents.find((agent) => agent.id === "agent-bram") as Agent;
+
+            expect(acceptJob(world, bram, accept("job-1", "agent-bram")).message).toContain(
+                "no longer open",
+            );
+            expect(acceptJob(world, bram, accept("job-9", "agent-bram")).message).toContain(
+                "does not exist",
+            );
+        });
+
+        it("a taken job can no longer be cancelled", () => {
+            const { world, cora, mira } = setup(5);
+            postJob(world, cora, post(2));
+            acceptJob(world, mira, accept("job-1"));
+
+            expect(cancelJob(world, cora, cancel("job-1")).executed).toBe(false);
+        });
     });
 });

@@ -78,13 +78,28 @@ export function startFarming(
     agent.cash -= cost;
     world.system.cash += cost;
 
-    const production: Production = {
-        id: `production-${world.nextProductionId}`,
+    const production = createProduction(world, {
         ownerId: agent.id,
         workerId: agent.id,
         units: action.units,
         cost,
-        foodYield: action.units * FOOD_PER_LAND_UNIT,
+        jobId: null,
+    });
+
+    return {
+        executed: true,
+        message: `${agent.name} paid ${cost} cash to farm ${action.units} land and is busy until the harvest of ${production.foodYield} food at tick ${production.readyTick}.`,
+    };
+}
+
+export function createProduction(
+    world: WorldState,
+    details: Pick<Production, "ownerId" | "workerId" | "units" | "cost" | "jobId">,
+): Production {
+    const production: Production = {
+        id: `production-${world.nextProductionId}`,
+        ...details,
+        foodYield: details.units * FOOD_PER_LAND_UNIT,
         startTick: world.tick,
         readyTick: world.tick + GROWING_TICKS,
         status: "GROWING",
@@ -92,11 +107,7 @@ export function startFarming(
 
     world.nextProductionId += 1;
     world.productions.push(production);
-
-    return {
-        executed: true,
-        message: `${agent.name} paid ${cost} cash to farm ${action.units} land and is busy until the harvest of ${production.foodYield} food at tick ${production.readyTick}.`,
-    };
+    return production;
 }
 
 export function harvestReadyProductions(world: WorldState): Production[] {

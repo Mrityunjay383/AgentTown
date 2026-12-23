@@ -41,6 +41,7 @@ describe("farming", () => {
                 startTick: 5,
                 readyTick: 15,
                 status: "GROWING",
+                jobId: null,
             },
         ]);
         expect(world.nextProductionId).toBe(2);

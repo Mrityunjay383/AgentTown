@@ -48,11 +48,35 @@ describe("AgentCard", () => {
                     startTick: 2,
                     readyTick: 12,
                     status: "GROWING",
+                    jobId: null,
                 }}
             />,
         );
 
         expect(screen.getByText("Farming 2 land · harvest at tick 12")).toBeInTheDocument();
         expect(screen.queryByText("Available")).not.toBeInTheDocument();
+    });
+
+    it("shows when the agent is working on someone else's farm", () => {
+        render(
+            <AgentCard
+                agent={mira}
+                employerName="Cora"
+                currentWork={{
+                    id: "production-2",
+                    ownerId: "agent-cora",
+                    workerId: "agent-mira",
+                    units: 2,
+                    cost: 20,
+                    foodYield: 40,
+                    startTick: 3,
+                    readyTick: 13,
+                    status: "GROWING",
+                    jobId: "job-1",
+                }}
+            />,
+        );
+
+        expect(screen.getByText("Working on Cora's farm · done at tick 13")).toBeInTheDocument();
     });
 });

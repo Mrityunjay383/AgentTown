@@ -116,17 +116,25 @@ function App() {
                         {world && <JobBoard jobs={world.jobs} agents={world.agents} />}
 
                         <div className="h-[70vh] space-y-4 overflow-y-auto pr-2 [scrollbar-gutter:stable]">
-                            {world?.agents.map((agent) => (
-                                <AgentCard
-                                    key={agent.id}
-                                    agent={agent}
-                                    currentWork={world.productions.find(
-                                        (production) =>
-                                            production.status === "GROWING" &&
-                                            production.workerId === agent.id,
-                                    )}
-                                />
-                            ))}
+                            {world?.agents.map((agent) => {
+                                const currentWork = world.productions.find(
+                                    (production) =>
+                                        production.status === "GROWING" &&
+                                        production.workerId === agent.id,
+                                );
+                                const employer = world.agents.find(
+                                    (candidate) => candidate.id === currentWork?.ownerId,
+                                );
+
+                                return (
+                                    <AgentCard
+                                        key={agent.id}
+                                        agent={agent}
+                                        currentWork={currentWork}
+                                        employerName={employer?.name}
+                                    />
+                                );
+                            })}
                         </div>
 
                     </section>

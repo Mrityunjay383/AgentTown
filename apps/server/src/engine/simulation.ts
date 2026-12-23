@@ -13,10 +13,20 @@ export interface TickResult {
     harvests: Production[];
 }
 
-function byAgentId(a: ActionProposal, b: ActionProposal): number {
-    const left = a.action.agentId;
-    const right = b.action.agentId;
-    return left < right ? -1 : left > right ? 1 : 0;
+function byPriority(reputationOf: Map<string, number>) {
+    return (a: ActionProposal, b: ActionProposal): number => {
+        const reputationDifference =
+            (reputationOf.get(b.action.agentId) ?? 0) -
+            (reputationOf.get(a.action.agentId) ?? 0);
+
+        if (reputationDifference !== 0) {
+            return reputationDifference;
+        }
+
+        const left = a.action.agentId;
+        const right = b.action.agentId;
+        return left < right ? -1 : left > right ? 1 : 0;
+    };
 }
 
 export class Simulation {
@@ -61,7 +71,11 @@ export class Simulation {
     }
 
     private resolve(proposals: ActionProposal[], harvests: Production[]): TickResult {
-        const decisions = [...proposals].sort(byAgentId).map((proposal) => {
+        const reputationOf = new Map(
+            this.world.agents.map((agent) => [agent.id, agent.reputation]),
+        );
+
+        const decisions = [...proposals].sort(byPriority(reputationOf)).map((proposal) => {
             const outcome = processAction(
                 this.world,
                 proposal.action,

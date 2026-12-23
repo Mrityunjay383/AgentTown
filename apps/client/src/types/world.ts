@@ -30,6 +30,7 @@ export type Production = {
     startTick: number;
     readyTick: number;
     status: "GROWING" | "HARVESTED";
+    jobId: string | null;
 };
 
 export type Job = {
@@ -38,7 +39,9 @@ export type Job = {
     units: number;
     payment: number;
     postedTick: number;
-    status: "OPEN" | "CANCELLED";
+    status: "OPEN" | "TAKEN" | "CANCELLED";
+    workerId: string | null;
+    productionId: string | null;
 };
 
 export type WorldState = {

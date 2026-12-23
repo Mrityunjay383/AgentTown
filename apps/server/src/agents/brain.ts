@@ -33,6 +33,38 @@ function wait(agent: Agent, reason: string): ActionProposal {
 
 type JobOption = { job: Job; owner: Agent; chance: number; expected: number };
 
+function whyNobodyWouldTake(owner: Agent, job: Job, world: WorldState): string | null {
+    const farmingCost = job.units * FARMING_COST_PER_UNIT;
+
+    if (availableCash(owner) < farmingCost) {
+        return `${owner.name} cannot cover the ${farmingCost} farming cost`;
+    }
+
+    if (!payIsWorthTheWork(owner, world, job.units, job.payment)) {
+        const percent = Math.round(payChance(owner, world) * 100);
+        return `workers trust ${owner.name} only ${percent}% to pay, so ${job.payment} is not worth the work`;
+    }
+
+    return null;
+}
+
+function cancelUntakeableJob(agent: Agent, world: WorldState): ActionProposal | null {
+    for (const job of openJobs(world)) {
+        if (job.ownerId !== agent.id) continue;
+
+        const reason = whyNobodyWouldTake(agent, job, world);
+
+        if (reason) {
+            return {
+                action: { type: "CANCEL_JOB", agentId: agent.id, jobId: job.id },
+                rationale: `${agent.name} cancels ${job.id} because ${reason}, freeing ${job.units} land.`,
+            };
+        }
+    }
+
+    return null;
+}
+
 function bestJobFor(agent: Agent, world: WorldState): JobOption | undefined {
     const options: JobOption[] = [];
 
@@ -40,8 +72,7 @@ function bestJobFor(agent: Agent, world: WorldState): JobOption | undefined {
         const owner = world.agents.find((candidate) => candidate.id === job.ownerId);
 
         if (!owner || owner.id === agent.id) continue;
-        if (availableCash(owner) < job.units * FARMING_COST_PER_UNIT) continue;
-        if (!payIsWorthTheWork(owner, world, job.units, job.payment)) continue;
+        if (whyNobodyWouldTake(owner, job, world)) continue;
 
         const chance = payChance(owner, world);
         options.push({ job, owner, chance, expected: job.payment * chance });
@@ -242,6 +273,12 @@ function accumulateFood(agent: Agent, world: WorldState): ActionProposal {
 }
 
 export const decideAction: AgentBrain = (agent, world) => {
+    const cancellation = cancelUntakeableJob(agent, world);
+
+    if (cancellation) {
+        return cancellation;
+    }
+
     switch (agent.goal) {
         case "MAXIMIZE_PROFIT":
             return maximizeProfit(agent, world);

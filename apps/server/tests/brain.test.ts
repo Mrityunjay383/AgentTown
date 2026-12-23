@@ -439,6 +439,49 @@ describe("agent brain", () => {
         });
     });
 
+    describe("cancelling jobs nobody will take", () => {
+        it("cancels its own job once workers no longer trust it to pay", () => {
+            const { world, agent } = setup("MAXIMIZE_PROFIT", 10, 100);
+            agent.land = 1;
+            agent.reputation = 10;
+            addOpenJob(world, { id: "job-7", ownerId: agent.id, units: 1, payment: 15 });
+
+            const proposal = decideAction(agent, world);
+
+            expect(proposal.action).toEqual({ type: "CANCEL_JOB", agentId: agent.id, jobId: "job-7" });
+            expect(proposal.rationale).toBe(
+                "Mira cancels job-7 because workers trust Mira only 20% to pay, so 15 is not worth the work, freeing 1 land.",
+            );
+        });
+
+        it("cancels its own job when it can no longer cover the farming cost", () => {
+            const { world, agent } = setup("ACCUMULATE_FOOD", 0, 15);
+            agent.land = 5;
+            addOpenJob(world, { id: "job-7", ownerId: agent.id, units: 2, payment: 30 });
+
+            const proposal = decideAction(agent, world);
+
+            expect(proposal.action.type).toBe("CANCEL_JOB");
+            expect(proposal.rationale).toContain("cannot cover the 20 farming cost");
+        });
+
+        it("keeps a job that workers would still take", () => {
+            const { world, agent } = setup("ACCUMULATE_FOOD", 0, 400);
+            agent.land = 5;
+            addOpenJob(world, { ownerId: agent.id, units: 2, payment: 30 });
+
+            expect(decideAction(agent, world).action.type).toBe("START_FARMING");
+        });
+
+        it("leaves other owners' jobs alone", () => {
+            const { world, agent } = setup("MAINTAIN_REPUTATION", 5, 100);
+            world.agents[2].reputation = 0;
+            addOpenJob(world, { ownerId: "agent-cora" });
+
+            expect(decideAction(agent, world).action.type).toBe("SELL_TO_SYSTEM");
+        });
+    });
+
     describe("deciding whether to pay a worker", () => {
         function owner(goal: AgentGoal, reputation: number) {
             const { world, agent } = setup(goal, 0, 400);

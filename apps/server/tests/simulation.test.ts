@@ -627,6 +627,33 @@ describe("simulation", () => {
 
         expect(bram?.action.type).toBe("WAIT");
         expect(bram?.rationale).toContain("no job");
-        expect(result.world.jobs[0].status).toBe("OPEN");
+        expect(result.world.jobs[0].workerId).toBeNull();
+
+        const miraDecision = result.decisions.find((d) => d.agentId === "agent-mira");
+        expect(miraDecision?.action.type).toBe("CANCEL_JOB");
+        expect(result.world.jobs[0].status).toBe("CANCELLED");
+    });
+
+    it("lets an owner cancel a job once its falling reputation scares workers off", () => {
+        const world = createInitialWorld();
+        const mira = findAgent(world, "agent-mira");
+        mira.cash = 200;
+        mira.land = 1;
+        findAgent(world, "agent-cora").land = 0;
+        const simulation = new Simulation(world, () => 0.99);
+
+        const posted = simulation.runTick();
+        expect(posted.decisions.find((d) => d.agentId === "agent-mira")?.action.type).toBe("POST_JOB");
+
+        let cancelled;
+        for (let tick = 2; tick <= 10 && !cancelled; tick++) {
+            const result = simulation.runTick();
+            cancelled = result.decisions.find(
+                (d) => d.agentId === "agent-mira" && d.action.type === "CANCEL_JOB",
+            );
+        }
+
+        expect(cancelled?.status).toBe("EXECUTED");
+        expect(simulation.getWorld().jobs[0].status).toBe("CANCELLED");
     });
 });

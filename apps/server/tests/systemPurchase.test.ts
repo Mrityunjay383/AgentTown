@@ -6,17 +6,18 @@ function createCora(overrides: Partial<Agent> = {}): Agent {
     return {
         id: "agent-cora",
         name: "Cora",
-        role: "TRADER",
         goal: "ACCUMULATE_FOOD",
         cash: 100,
+        reservedCash: 0,
         reputation: 50,
         inventory: { food: 10 },
+        land: 0,
         ...overrides,
     };
 }
 
 function createSystem(overrides: Partial<SystemState> = {}): SystemState {
-    return { cash: 1_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3, ...overrides };
+    return { cash: 1_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3, sellsLandAt: 250, ...overrides };
 }
 
 function buy(quantity: number) {
@@ -48,6 +49,17 @@ describe("system purchase", () => {
         expect(cora.inventory.food + system.food).toBe(510);
     });
 
+    it("cannot spend reserved cash", () => {
+        const cora = createCora({ cash: 100, reservedCash: 95 });
+        const system = createSystem();
+
+        const result = settleSystemPurchase(cora, system, buy(2));
+
+        expect(result.executed).toBe(false);
+        expect(result.message).toContain("has 5 available cash");
+        expect(cora).toEqual(createCora({ cash: 100, reservedCash: 95 }));
+    });
+
     it("fails without changes when the agent cannot afford it", () => {
         const cora = createCora({ cash: 5 });
         const system = createSystem();
@@ -55,7 +67,7 @@ describe("system purchase", () => {
         const result = settleSystemPurchase(cora, system, buy(2));
 
         expect(result.executed).toBe(false);
-        expect(result.message).toContain("has 5 cash");
+        expect(result.message).toContain("has 5 available cash");
         expect(cora).toEqual(createCora({ cash: 5 }));
         expect(system).toEqual(createSystem());
     });

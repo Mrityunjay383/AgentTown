@@ -4,31 +4,34 @@ export function createInitialWorld(): WorldState {
     const mira: Agent = {
         id: "agent-mira",
         name: "Mira",
-        role: "TRADER",
         goal: "MAXIMIZE_PROFIT",
-        cash: 100,
+        cash: 400,
+        reservedCash: 0,
         reputation: 50,
         inventory: { food: 10 },
+        land: 0,
     };
 
     const bram: Agent = {
         id: "agent-bram",
         name: "Bram",
-        role: "TRADER",
         goal: "MAINTAIN_REPUTATION",
-        cash: 100,
+        cash: 400,
+        reservedCash: 0,
         reputation: 50,
         inventory: { food: 10 },
+        land: 0,
     };
 
     const cora: Agent = {
         id: "agent-cora",
         name: "Cora",
-        role: "TRADER",
         goal: "ACCUMULATE_FOOD",
-        cash: 100,
+        cash: 400,
+        reservedCash: 0,
         reputation: 50,
         inventory: { food: 10 },
+        land: 5,
     };
 
     return {
@@ -40,6 +43,11 @@ export function createInitialWorld(): WorldState {
             land: 100,
             buysFoodAt: 3,
             sellsFoodAt: 3,
+            sellsLandAt: 250,
         },
+        productions: [],
+        nextProductionId: 1,
+        jobs: [],
+        nextJobId: 1,
     };
 }

@@ -14,17 +14,22 @@ function createWorld(): WorldState {
     const mira: Agent = {
         id: "agent-mira",
         name: "Mira",
-        role: "TRADER",
         goal: "MAXIMIZE_PROFIT",
         cash: 100,
+        reservedCash: 0,
         reputation: 50,
         inventory: { food: 10 },
+        land: 0,
     };
 
     return {
         tick: 0,
         agents: [mira],
-        system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3 },
+        system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3, sellsLandAt: 250 },
+        productions: [],
+        nextProductionId: 1,
+        jobs: [],
+        nextJobId: 1,
     };
 }
 
@@ -103,8 +108,8 @@ describe("action processor", () => {
         expect(outcome.record.rationale).toBe(
             "Mira waits because she has no food.",
         );
-        expect(outcome.record.cashBefore).toBe(100);
-        expect(outcome.record.cashAfter).toBe(100);
+        expect(outcome.record.cashBefore).toBe(400);
+        expect(outcome.record.cashAfter).toBe(400);
         expect(outcome.record.foodBefore).toBe(10);
         expect(outcome.record.foodAfter).toBe(10);
         expect(outcome.record.reputationBefore).toBe(50);

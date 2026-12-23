@@ -1,10 +1,12 @@
-import type { Agent } from "../../../types/world";
+import type { Agent, Production } from "../../../types/world";
 
 type AgentCardProps = {
     agent: Agent;
+    currentWork?: Production;
+    employerName?: string;
 };
 
-export function AgentCard({ agent }: AgentCardProps) {
+export function AgentCard({ agent, currentWork, employerName }: AgentCardProps) {
     const reputationColor =
         agent.reputation >= 70
             ? "text-emerald-400"
@@ -25,15 +27,20 @@ export function AgentCard({ agent }: AgentCardProps) {
                         <h3 className="truncate text-lg font-semibold text-white">
                             {agent.name}
                         </h3>
-                        <p className="mt-1 text-xs font-medium uppercase tracking-wider text-slate-400">
-                            {agent.role.replaceAll("_", " ")}
-                        </p>
                     </div>
                 </div>
 
-                <span className="shrink-0 rounded-full border border-emerald-800/70 bg-emerald-950/50 px-3 py-1 text-xs font-medium text-emerald-400">
-                    Active Agent
-                </span>
+                {currentWork ? (
+                    <span className="shrink-0 rounded-full border border-amber-800/70 bg-amber-950/50 px-3 py-1 text-xs font-medium text-amber-400">
+                        {currentWork.ownerId === agent.id
+                            ? `Farming ${currentWork.units} land · harvest at tick ${currentWork.readyTick}`
+                            : `Working on ${employerName ?? "another"}'s farm · done at tick ${currentWork.readyTick}`}
+                    </span>
+                ) : (
+                    <span className="shrink-0 rounded-full border border-emerald-800/70 bg-emerald-950/50 px-3 py-1 text-xs font-medium text-emerald-400">
+                        Available
+                    </span>
+                )}
             </div>
 
             {/* Goal */}
@@ -47,11 +54,15 @@ export function AgentCard({ agent }: AgentCardProps) {
             </div>
 
             {/* Resources */}
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                     label="Cash"
                     value={agent.cash}
-                    description="Available balance"
+                    description={
+                        agent.reservedCash > 0
+                            ? `${(agent.cash - agent.reservedCash).toLocaleString()} available · ${agent.reservedCash.toLocaleString()} reserved`
+                            : "Available balance"
+                    }
                     valueColor="text-emerald-400"
                 />
 
@@ -60,6 +71,13 @@ export function AgentCard({ agent }: AgentCardProps) {
                     value={agent.inventory.food}
                     description="Inventory units"
                     valueColor="text-amber-400"
+                />
+
+                <StatCard
+                    label="Land"
+                    value={agent.land}
+                    description="Units owned"
+                    valueColor="text-lime-400"
                 />
 
                 <StatCard

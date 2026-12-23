@@ -32,7 +32,17 @@ export function DecisionDetailsModal({
             ? `Sell ${String(action.quantity ?? "—")} food units to the system`
             : action.type === "BUY_FROM_SYSTEM"
                 ? `Buy ${String(action.quantity ?? "—")} food units from the system`
-                : action.type.replaceAll("_", " ");
+                : action.type === "BUY_LAND"
+                    ? `Buy ${String(action.units ?? "—")} land units from the system`
+                    : action.type === "START_FARMING"
+                        ? `Farm ${String(action.units ?? "—")} land units`
+                        : action.type === "POST_JOB"
+                            ? `Post a job to farm ${String(action.units ?? "—")} land for ${String(action.payment ?? "—")} cash`
+                            : action.type === "CANCEL_JOB"
+                                ? `Cancel ${String(action.jobId ?? "a job")}`
+                                : action.type === "ACCEPT_JOB"
+                                    ? `Take ${String(action.jobId ?? "a job")}`
+                                    : action.type.replaceAll("_", " ");
 
     const statusStyles: Record<string, string> = {
         EXECUTED:
@@ -245,7 +255,7 @@ export function DecisionDetailsModal({
 
                     {/* Resource changes */}
                     <DetailSection title="Resource changes">
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <ResourceSummary
                                 label="Cash"
                                 before={decision.cashBefore}
@@ -256,6 +266,12 @@ export function DecisionDetailsModal({
                                 label="Food"
                                 before={decision.foodBefore}
                                 after={decision.foodAfter}
+                            />
+
+                            <ResourceSummary
+                                label="Land"
+                                before={decision.landBefore}
+                                after={decision.landAfter}
                             />
 
                             <ResourceSummary

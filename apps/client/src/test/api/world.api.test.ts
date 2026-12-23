@@ -20,14 +20,17 @@ describe("getWorld", () => {
                 {
                     id: "agent-mira",
                     name: "Mira",
-                    role: "TRADER",
                     goal: "MAXIMIZE_PROFIT",
                     cash: 100,
+                    reservedCash: 0,
                     reputation: 50,
                     inventory: { food: 10 },
+                    land: 0,
                 },
             ],
-            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 3, sellsFoodAt: 3 },
+            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 3, sellsFoodAt: 3, sellsLandAt: 250 },
+            productions: [],
+            jobs: [],
         };
 
         vi.mocked(apiClient.get).mockResolvedValue({ data: world });

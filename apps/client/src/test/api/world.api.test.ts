@@ -30,6 +30,7 @@ describe("getWorld", () => {
             ],
             system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 3, sellsFoodAt: 3, sellsLandAt: 250 },
             productions: [],
+            jobs: [],
         };
 
         vi.mocked(apiClient.get).mockResolvedValue({ data: world });

@@ -28,14 +28,18 @@ export function isBusy(world: WorldState, agentId: string): boolean {
 }
 
 export function idleLand(world: WorldState, agent: Agent): number {
-    const landInUse = world.productions
+    const landGrowing = world.productions
         .filter(
             (production) =>
                 production.status === "GROWING" && production.ownerId === agent.id,
         )
         .reduce((total, production) => total + production.units, 0);
 
-    return agent.land - landInUse;
+    const landListedForJobs = world.jobs
+        .filter((job) => job.status === "OPEN" && job.ownerId === agent.id)
+        .reduce((total, job) => total + job.units, 0);
+
+    return agent.land - landGrowing - landListedForJobs;
 }
 
 export function startFarming(

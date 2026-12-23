@@ -42,10 +42,23 @@ export interface Production {
     status: ProductionStatus;
 }
 
+export type JobStatus = "OPEN" | "CANCELLED";
+
+export interface Job {
+    id: string;
+    ownerId: string;
+    units: number;
+    payment: number;
+    postedTick: number;
+    status: JobStatus;
+}
+
 export interface WorldState {
     tick: number;
     agents: Agent[];
     system: SystemState;
     productions: Production[];
     nextProductionId: number;
+    jobs: Job[];
+    nextJobId: number;
 }

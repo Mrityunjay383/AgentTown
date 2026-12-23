@@ -22,6 +22,19 @@ export interface StartFarmingAction {
     units: number;
 }
 
+export interface PostJobAction {
+    type: "POST_JOB";
+    agentId: string;
+    units: number;
+    payment: number;
+}
+
+export interface CancelJobAction {
+    type: "CANCEL_JOB";
+    agentId: string;
+    jobId: string;
+}
+
 export interface WaitAction {
     type: "WAIT";
     agentId: string;
@@ -32,6 +45,8 @@ export type AgentAction =
     | BuyFromSystemAction
     | BuyLandAction
     | StartFarmingAction
+    | PostJobAction
+    | CancelJobAction
     | WaitAction;
 
 export interface ActionProposal {

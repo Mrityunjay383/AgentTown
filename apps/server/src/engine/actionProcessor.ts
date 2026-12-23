@@ -8,6 +8,7 @@ import {settleSystemSale} from "./systemSale.js";
 import {settleSystemPurchase} from "./systemPurchase.js";
 import {settleLandPurchase} from "./landPurchase.js";
 import {findCurrentWork, startFarming} from "./farming.js";
+import {cancelJob, postJob} from "./jobs.js";
 
 export interface ActionOutcome {
     record: DecisionRecord;
@@ -137,8 +138,17 @@ export function processAction(
         };
     }
 
-    if (action.type === "START_FARMING") {
-        const result = startFarming(world, agent, action);
+    if (
+        action.type === "START_FARMING" ||
+        action.type === "POST_JOB" ||
+        action.type === "CANCEL_JOB"
+    ) {
+        const result =
+            action.type === "START_FARMING"
+                ? startFarming(world, agent, action)
+                : action.type === "POST_JOB"
+                    ? postJob(world, agent, action)
+                    : cancelJob(world, agent, action);
 
         return {
             record: createRecord(

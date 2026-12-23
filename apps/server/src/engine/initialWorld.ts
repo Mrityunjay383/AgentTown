@@ -47,5 +47,7 @@ export function createInitialWorld(): WorldState {
         },
         productions: [],
         nextProductionId: 1,
+        jobs: [],
+        nextJobId: 1,
     };
 }

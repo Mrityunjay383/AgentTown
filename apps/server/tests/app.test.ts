@@ -51,6 +51,8 @@ describe("GET /world", () => {
             },
             productions: [],
             nextProductionId: 1,
+            jobs: [],
+            nextJobId: 1,
         });
     });
 });

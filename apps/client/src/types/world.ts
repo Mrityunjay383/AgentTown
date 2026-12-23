@@ -32,9 +32,19 @@ export type Production = {
     status: "GROWING" | "HARVESTED";
 };
 
+export type Job = {
+    id: string;
+    ownerId: string;
+    units: number;
+    payment: number;
+    postedTick: number;
+    status: "OPEN" | "CANCELLED";
+};
+
 export type WorldState = {
     tick: number;
     agents: Agent[];
     system: SystemState;
     productions: Production[];
+    jobs: Job[];
 };

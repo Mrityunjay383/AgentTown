@@ -10,5 +10,7 @@ export function createWorldSnapshot(world: WorldState): WorldState {
         system: { ...world.system },
         productions: world.productions.map((production) => ({ ...production })),
         nextProductionId: world.nextProductionId,
+        jobs: world.jobs.map((job) => ({ ...job })),
+        nextJobId: world.nextJobId,
     };
 }

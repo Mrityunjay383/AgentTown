@@ -238,6 +238,42 @@ describe("simulation", () => {
         expect(findAgent(result.world, "agent-mira").cash).toBe(400);
     });
 
+    it("records a job posting, and lets the owner cancel it on a later tick", () => {
+        const world = createInitialWorld();
+        findAgent(world, "agent-cora").land = 5;
+
+        const simulation = new Simulation(world, () => 0.99);
+        const posted = simulation.advanceTick([
+            {
+                action: { type: "POST_JOB", agentId: "agent-cora", units: 2, payment: 25 },
+                rationale: "Cora needs help with land she cannot work herself.",
+            },
+        ]);
+
+        expect(posted.decisions[0].status).toBe("EXECUTED");
+        expect(posted.world.jobs).toEqual([
+            {
+                id: "job-1",
+                ownerId: "agent-cora",
+                units: 2,
+                payment: 25,
+                postedTick: 1,
+                status: "OPEN",
+            },
+        ]);
+        expect(findAgent(posted.world, "agent-cora").cash).toBe(400);
+
+        const cancelled = simulation.advanceTick([
+            {
+                action: { type: "CANCEL_JOB", agentId: "agent-cora", jobId: "job-1" },
+                rationale: "Cora changes her mind.",
+            },
+        ]);
+
+        expect(cancelled.decisions[0].status).toBe("EXECUTED");
+        expect(cancelled.world.jobs[0].status).toBe("CANCELLED");
+    });
+
     it("refuses any action from a busy agent", () => {
         const world = createInitialWorld();
         const cora = findAgent(world, "agent-cora");

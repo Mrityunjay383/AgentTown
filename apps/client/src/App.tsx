@@ -1,5 +1,6 @@
 import { AgentCard } from "./features/world/components/AgentCard";
 import { SystemCard } from "./features/world/components/SystemCard";
+import { JobBoard } from "./features/world/components/JobBoard";
 import { DecisionHistory } from "./features/world/components/DecisionHistory";
 import { useWorld } from "./features/world/hooks/useWorld";
 import { useWorldHistory } from "./features/world/hooks/useWorldHistory";
@@ -111,6 +112,8 @@ function App() {
                         )}
 
                         {world && <SystemCard system={world.system} />}
+
+                        {world && <JobBoard jobs={world.jobs} agents={world.agents} />}
 
                         <div className="h-[70vh] space-y-4 overflow-y-auto pr-2 [scrollbar-gutter:stable]">
                             {world?.agents.map((agent) => (

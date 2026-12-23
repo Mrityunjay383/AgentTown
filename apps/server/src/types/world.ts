@@ -13,6 +13,7 @@ export interface Agent {
     goal: AgentGoal;
 
     cash: number;
+    reservedCash: number;
     reputation: number;
     inventory: Inventory;
     land: number;

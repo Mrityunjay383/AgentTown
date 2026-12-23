@@ -1,6 +1,7 @@
 import type { Agent, SystemState } from "../types/world.js";
 import type { BuyFromSystemAction } from "../types/action.js";
 import type { SettlementResult } from "./systemSale.js";
+import { availableCash } from "./reservations.js";
 
 function failed(message: string): SettlementResult {
     return { executed: false, message, cashPaid: 0, foodReceived: 0, reputationGained: 0 };
@@ -24,9 +25,9 @@ export function settleSystemPurchase(
 
     const cost = action.quantity * price;
 
-    if (cost > agent.cash) {
+    if (cost > availableCash(agent)) {
         return failed(
-            `Purchase failed: ${agent.name} has ${agent.cash} cash but ${action.quantity} food costs ${cost}.`,
+            `Purchase failed: ${agent.name} has ${availableCash(agent)} available cash but ${action.quantity} food costs ${cost}.`,
         );
     }
 

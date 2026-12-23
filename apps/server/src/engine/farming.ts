@@ -6,6 +6,7 @@ import {
     GROWING_TICKS,
     PERSONAL_WORK_CAPACITY,
 } from "./farmingConfig.js";
+import { availableCash } from "./reservations.js";
 
 export interface FarmingResult {
     executed: boolean;
@@ -64,9 +65,9 @@ export function startFarming(
 
     const cost = action.units * FARMING_COST_PER_UNIT;
 
-    if (cost > agent.cash) {
+    if (cost > availableCash(agent)) {
         return fail(
-            `Farming failed: ${agent.name} has ${agent.cash} cash but farming ${action.units} land costs ${cost}.`,
+            `Farming failed: ${agent.name} has ${availableCash(agent)} available cash but farming ${action.units} land costs ${cost}.`,
         );
     }
 

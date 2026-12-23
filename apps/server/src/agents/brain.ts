@@ -1,6 +1,7 @@
 import type { ActionProposal } from "../types/action.js";
 import type { Agent, WorldState } from "../types/world.js";
 import { idleLand } from "../engine/farming.js";
+import { availableCash } from "../engine/reservations.js";
 import {
     FARMING_COST_PER_UNIT,
     FOOD_PER_LAND_UNIT,
@@ -32,7 +33,7 @@ function maximizeProfit(agent: Agent, world: WorldState): ActionProposal {
         };
     }
 
-    const affordable = Math.floor(agent.cash / sellsFoodAt);
+    const affordable = Math.floor(availableCash(agent) / sellsFoodAt);
     const quantity = Math.min(RESTOCK_QUANTITY, affordable, world.system.food);
 
     if (quantity > 0) {
@@ -65,7 +66,7 @@ function accumulateFood(agent: Agent, world: WorldState): ActionProposal {
     const unitsToFarm = Math.min(
         PERSONAL_WORK_CAPACITY,
         idleLand(world, agent),
-        Math.floor(agent.cash / FARMING_COST_PER_UNIT),
+        Math.floor(availableCash(agent) / FARMING_COST_PER_UNIT),
     );
 
     if (unitsToFarm > 0) {
@@ -75,7 +76,7 @@ function accumulateFood(agent: Agent, world: WorldState): ActionProposal {
         };
     }
 
-    const canStartAFarm = agent.cash >= sellsLandAt + FARMING_COST_PER_UNIT;
+    const canStartAFarm = availableCash(agent) >= sellsLandAt + FARMING_COST_PER_UNIT;
 
     if (agent.land === 0 && canStartAFarm && world.system.land > 0) {
         return {
@@ -84,7 +85,7 @@ function accumulateFood(agent: Agent, world: WorldState): ActionProposal {
         };
     }
 
-    if (agent.cash >= sellsFoodAt && world.system.food > 0) {
+    if (availableCash(agent) >= sellsFoodAt && world.system.food > 0) {
         return {
             action: { type: "BUY_FROM_SYSTEM", agentId: agent.id, quantity: 1 },
             rationale: `${agent.name} is building a food store and buys 1 from the system at ${sellsFoodAt}.`,

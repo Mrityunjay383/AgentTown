@@ -77,6 +77,17 @@ describe("farming", () => {
         expect(world.productions).toHaveLength(0);
     });
 
+    it("cannot spend reserved cash on farming", () => {
+        const { world, cora } = setup(1, 100);
+        cora.reservedCash = 95;
+
+        const result = startFarming(world, cora, farm(1));
+
+        expect(result.executed).toBe(false);
+        expect(result.message).toContain("has 5 available cash");
+        expect(world.productions).toHaveLength(0);
+    });
+
     it("refuses when the agent cannot pay the farming cost", () => {
         const { world, cora } = setup(3, 25);
 

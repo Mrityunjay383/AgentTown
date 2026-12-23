@@ -8,6 +8,7 @@ function createMira(overrides: Partial<Agent> = {}): Agent {
         name: "Mira",
         goal: "MAXIMIZE_PROFIT",
         cash: 600,
+        reservedCash: 0,
         reputation: 50,
         inventory: { food: 10 },
         land: 0,
@@ -57,6 +58,18 @@ describe("land purchase", () => {
         expect(mira.land + system.land).toBe(100);
     });
 
+    it("cannot spend reserved cash", () => {
+        const mira = createMira({ cash: 600, reservedCash: 400 });
+        const system = createSystem();
+
+        const result = settleLandPurchase(mira, system, buyLand(1));
+
+        expect(result.executed).toBe(false);
+        expect(result.message).toContain("has 200 available cash");
+        expect(mira).toEqual(createMira({ cash: 600, reservedCash: 400 }));
+        expect(system).toEqual(createSystem());
+    });
+
     it("fails without changes when the agent cannot afford it", () => {
         const mira = createMira({ cash: 499 });
         const system = createSystem();
@@ -64,7 +77,7 @@ describe("land purchase", () => {
         const result = settleLandPurchase(mira, system, buyLand(2));
 
         expect(result.executed).toBe(false);
-        expect(result.message).toContain("has 499 cash");
+        expect(result.message).toContain("has 499 available cash");
         expect(mira).toEqual(createMira({ cash: 499 }));
         expect(system).toEqual(createSystem());
     });

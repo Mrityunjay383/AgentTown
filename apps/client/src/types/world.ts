@@ -3,6 +3,7 @@ export type Agent = {
     name: string;
     goal: string;
     cash: number;
+    reservedCash: number;
     reputation: number;
     inventory: {
         food: number;

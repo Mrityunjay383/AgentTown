@@ -55,7 +55,11 @@ export function AgentCard({ agent, currentWork }: AgentCardProps) {
                 <StatCard
                     label="Cash"
                     value={agent.cash}
-                    description="Available balance"
+                    description={
+                        agent.reservedCash > 0
+                            ? `${(agent.cash - agent.reservedCash).toLocaleString()} available · ${agent.reservedCash.toLocaleString()} reserved`
+                            : "Available balance"
+                    }
                     valueColor="text-emerald-400"
                 />
 

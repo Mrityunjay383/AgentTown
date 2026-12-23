@@ -8,6 +8,7 @@ function createMira(): Agent {
         name: "Mira",
         goal: "MAXIMIZE_PROFIT",
         cash: 100,
+        reservedCash: 0,
         reputation: 50,
         inventory: { food: 10 },
         land: 0,

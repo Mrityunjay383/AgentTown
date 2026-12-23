@@ -1,5 +1,6 @@
 import type { Agent, SystemState } from "../types/world.js";
 import type { BuyLandAction } from "../types/action.js";
+import { availableCash } from "./reservations.js";
 
 export interface LandPurchaseResult {
     executed: boolean;
@@ -30,9 +31,9 @@ export function settleLandPurchase(
 
     const cost = action.units * price;
 
-    if (cost > agent.cash) {
+    if (cost > availableCash(agent)) {
         return failed(
-            `Land purchase failed: ${agent.name} has ${agent.cash} cash but ${action.units} land costs ${cost}.`,
+            `Land purchase failed: ${agent.name} has ${availableCash(agent)} available cash but ${action.units} land costs ${cost}.`,
         );
     }
 

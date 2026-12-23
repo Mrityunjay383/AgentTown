@@ -8,6 +8,7 @@ const mira: Agent = {
     name: "Mira",
     goal: "MAXIMIZE_PROFIT",
     cash: 100,
+    reservedCash: 0,
     reputation: 50,
     inventory: {
         food: 10,
@@ -25,6 +26,12 @@ describe("AgentCard", () => {
         expect(screen.getByText("50")).toBeInTheDocument();
         expect(screen.getByText("10")).toBeInTheDocument();
         expect(screen.getByText("Available")).toBeInTheDocument();
+    });
+
+    it("shows reserved cash when some is reserved", () => {
+        render(<AgentCard agent={{ ...mira, reservedCash: 30 }} />);
+
+        expect(screen.getByText("70 available · 30 reserved")).toBeInTheDocument();
     });
 
     it("shows when the agent is busy farming", () => {

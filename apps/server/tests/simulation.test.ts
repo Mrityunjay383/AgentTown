@@ -160,6 +160,11 @@ describe("simulation", () => {
         for (let tick = 0; tick < 50; tick++) {
             const result = simulation.runTick();
             harvested += result.harvests.reduce((sum, h) => sum + h.foodYield, 0);
+
+            for (const agent of result.world.agents) {
+                expect(agent.reservedCash).toBeGreaterThanOrEqual(0);
+                expect(agent.reservedCash).toBeLessThanOrEqual(agent.cash);
+            }
         }
 
         expect(harvested).toBeGreaterThan(0);

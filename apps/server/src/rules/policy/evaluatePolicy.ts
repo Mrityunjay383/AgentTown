@@ -1,20 +1,10 @@
 import type { WorldState } from "../../types/world.js";
 import type { AgentAction } from "../../types/action.js";
-import type {
-    PolicyResult,
-    PolicyRule,
-    PolicyViolation,
-    PolicyCheck,
-} from "../../types/policy.js";
+import type { PolicyResult, PolicyRule, PolicyViolation, PolicyCheck } from "../../types/policy.js";
 import { policyConfig } from "../../config/policy.js";
 
-function checkRule(
-    rule: PolicyRule,
-    hasViolation: boolean,
-    random: () => number,
-): PolicyCheck {
-    const missedViolation =
-        hasViolation && random() < policyConfig[rule].failureProbability;
+function checkRule(rule: PolicyRule, hasViolation: boolean, random: () => number): PolicyCheck {
+    const missedViolation = hasViolation && random() < policyConfig[rule].failureProbability;
 
     return {
         rule,
@@ -31,15 +21,9 @@ export function evaluatePolicy(
     const violations: PolicyViolation[] = [];
     const checks: PolicyCheck[] = [];
 
-    const agent = world.agents.find(
-        (candidate) => candidate.id === action.agentId,
-    );
+    const agent = world.agents.find((candidate) => candidate.id === action.agentId);
 
-    const agentExistsCheck = checkRule(
-        "AGENT_EXISTS",
-        !agent,
-        random,
-    );
+    const agentExistsCheck = checkRule("AGENT_EXISTS", !agent, random);
     checks.push(agentExistsCheck);
 
     if (!agentExistsCheck.passed) {
@@ -51,15 +35,9 @@ export function evaluatePolicy(
     }
 
     if (action.type === "SELL_TO_SYSTEM") {
-        const invalidQuantity =
-            !Number.isInteger(action.quantity) ||
-            action.quantity <= 0;
+        const invalidQuantity = !Number.isInteger(action.quantity) || action.quantity <= 0;
 
-        const quantityCheck = checkRule(
-            "QUANTITY_IS_VALID",
-            invalidQuantity,
-            random,
-        );
+        const quantityCheck = checkRule("QUANTITY_IS_VALID", invalidQuantity, random);
         checks.push(quantityCheck);
 
         if (!quantityCheck.passed) {
@@ -75,11 +53,7 @@ export function evaluatePolicy(
             Number.isInteger(action.quantity) &&
             action.quantity > agent!.inventory.food;
 
-        const inventoryCheck = checkRule(
-            "INVENTORY_IS_SUFFICIENT",
-            insufficientInventory,
-            random,
-        );
+        const inventoryCheck = checkRule("INVENTORY_IS_SUFFICIENT", insufficientInventory, random);
         checks.push(inventoryCheck);
 
         if (!inventoryCheck.passed && agent) {

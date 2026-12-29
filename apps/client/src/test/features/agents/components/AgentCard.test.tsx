@@ -1,7 +1,7 @@
-import {render, screen} from "@testing-library/react";
-import {describe, expect, it} from "vitest";
-import {AgentCard} from "../../../../features/agents/components/AgentCard.tsx";
-import type {Agent} from "../../../../types/world.ts";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { AgentCard } from "../../../../features/agents/components/AgentCard.tsx";
+import type { Agent } from "../../../../types/world.ts";
 
 const mira: Agent = {
     id: "agent-mira",
@@ -18,7 +18,7 @@ const mira: Agent = {
 
 describe("AgentCard", () => {
     it("renders the agent's details and stats", () => {
-        render(<AgentCard agent={mira}/>);
+        render(<AgentCard agent={mira} />);
 
         expect(screen.getByText("Mira")).toBeInTheDocument();
         expect(screen.getByText("MAXIMIZE PROFIT")).toBeInTheDocument();

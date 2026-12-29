@@ -22,7 +22,11 @@ interface RuleResult {
 type ActionOfType<T extends AgentAction["type"]> = Extract<AgentAction, { type: T }>;
 
 type ActionHandlers = {
-    [T in AgentAction["type"]]: (world: WorldState, agent: Agent, action: ActionOfType<T>) => RuleResult;
+    [T in AgentAction["type"]]: (
+        world: WorldState,
+        agent: Agent,
+        action: ActionOfType<T>,
+    ) => RuleResult;
 };
 
 const actionHandlers: ActionHandlers = {

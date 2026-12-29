@@ -44,7 +44,10 @@ export function DecisionDetailsModal({ decision, onClose }: DecisionDetailsModal
                             <p className="text-xs font-medium uppercase tracking-widest text-cyan-400">
                                 Decision details · Tick {decision.tick}
                             </p>
-                            <h2 id="decision-modal-title" className="mt-1 text-2xl font-bold text-white">
+                            <h2
+                                id="decision-modal-title"
+                                className="mt-1 text-2xl font-bold text-white"
+                            >
                                 {decision.agentName}
                             </h2>
                             <p className="mt-1 text-sm text-slate-400">{humanize(decision.goal)}</p>
@@ -63,7 +66,9 @@ export function DecisionDetailsModal({ decision, onClose }: DecisionDetailsModal
 
                 <div className="mt-6 rounded-xl border border-slate-800 bg-slate-950/70 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${status.badge}`}>
+                        <span
+                            className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${status.badge}`}
+                        >
                             {humanize(decision.status)}
                         </span>
                         <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
@@ -74,7 +79,9 @@ export function DecisionDetailsModal({ decision, onClose }: DecisionDetailsModal
                     <p className="mt-4 text-base font-semibold leading-6 text-white">
                         {describeAction(decision.action)}
                     </p>
-                    <p className="mt-2 text-sm leading-6 text-slate-300">{decision.outcomeMessage}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-300">
+                        {decision.outcomeMessage}
+                    </p>
                     <p className="mt-3 border-t border-slate-800 pt-3 text-xs text-slate-500">
                         {status.explanation}
                     </p>
@@ -93,9 +100,24 @@ export function DecisionDetailsModal({ decision, onClose }: DecisionDetailsModal
 
                     <DetailSection title="Resource changes">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <ResourceChange boxed label="Cash" before={decision.cashBefore} after={decision.cashAfter} />
-                            <ResourceChange boxed label="Food" before={decision.foodBefore} after={decision.foodAfter} />
-                            <ResourceChange boxed label="Land" before={decision.landBefore} after={decision.landAfter} />
+                            <ResourceChange
+                                boxed
+                                label="Cash"
+                                before={decision.cashBefore}
+                                after={decision.cashAfter}
+                            />
+                            <ResourceChange
+                                boxed
+                                label="Food"
+                                before={decision.foodBefore}
+                                after={decision.foodAfter}
+                            />
+                            <ResourceChange
+                                boxed
+                                label="Land"
+                                before={decision.landBefore}
+                                after={decision.landAfter}
+                            />
                             <ResourceChange
                                 boxed
                                 label="Reputation"
@@ -133,7 +155,9 @@ export function DecisionDetailsModal({ decision, onClose }: DecisionDetailsModal
 function DetailSection({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{title}</h3>
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                {title}
+            </h3>
             {children}
         </section>
     );

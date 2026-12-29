@@ -14,7 +14,13 @@ const cora: Agent = {
     land: 5,
 };
 
-const bram: Agent = { ...cora, id: "agent-bram", name: "Bram", goal: "MAINTAIN_REPUTATION", land: 0 };
+const bram: Agent = {
+    ...cora,
+    id: "agent-bram",
+    name: "Bram",
+    goal: "MAINTAIN_REPUTATION",
+    land: 0,
+};
 
 function job(id: string, status: Job["status"], overrides: Partial<Job> = {}): Job {
     return {
@@ -34,7 +40,9 @@ function job(id: string, status: Job["status"], overrides: Partial<Job> = {}): J
 
 describe("JobBoard", () => {
     it("lists only open jobs with the owner's name", () => {
-        render(<JobBoard agents={[cora]} jobs={[job("job-1", "OPEN"), job("job-2", "CANCELLED")]} />);
+        render(
+            <JobBoard agents={[cora]} jobs={[job("job-1", "OPEN"), job("job-2", "CANCELLED")]} />,
+        );
 
         expect(screen.getByText("1 open")).toBeInTheDocument();
         expect(screen.getAllByText("Cora · farm 2 land")).toHaveLength(1);
@@ -55,7 +63,12 @@ describe("JobBoard", () => {
                 agents={[cora, bram]}
                 jobs={[
                     job("job-1", "COMPLETED", { ...done, outcome: "PAID", completedTick: 12 }),
-                    job("job-2", "COMPLETED", { ...done, outcome: "REFUSED", completedTick: 20, payment: 30 }),
+                    job("job-2", "COMPLETED", {
+                        ...done,
+                        outcome: "REFUSED",
+                        completedTick: 20,
+                        payment: 30,
+                    }),
                 ]}
             />,
         );

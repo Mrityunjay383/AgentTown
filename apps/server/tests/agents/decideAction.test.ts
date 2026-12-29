@@ -306,7 +306,12 @@ describe("decideAction", () => {
 
             const proposal = decideAction(agent, world);
 
-            expect(proposal.action).toEqual({ type: "POST_JOB", agentId: agent.id, units: 1, payment: 15 });
+            expect(proposal.action).toEqual({
+                type: "POST_JOB",
+                agentId: agent.id,
+                units: 1,
+                payment: 15,
+            });
             expect(proposal.rationale).toContain("keeps 35");
         });
 
@@ -323,7 +328,11 @@ describe("decideAction", () => {
             agent.land = 5;
             world.system.sellsFoodAt = 5;
 
-            expect(decideAction(agent, world).action).toMatchObject({ type: "POST_JOB", units: 2, payment: 2 * 27 });
+            expect(decideAction(agent, world).action).toMatchObject({
+                type: "POST_JOB",
+                units: 2,
+                payment: 2 * 27,
+            });
         });
 
         it("a reputation keeper with no food farms its own land before looking for work", () => {
@@ -331,7 +340,11 @@ describe("decideAction", () => {
             agent.land = 1;
             addOpenJob(world);
 
-            expect(decideAction(agent, world).action).toEqual({ type: "START_FARMING", agentId: agent.id, units: 1 });
+            expect(decideAction(agent, world).action).toEqual({
+                type: "START_FARMING",
+                agentId: agent.id,
+                units: 1,
+            });
         });
 
         it("a reputation keeper with no food, land or job buys land", () => {
@@ -358,7 +371,13 @@ describe("decideAction", () => {
 
     describe("judging employers", () => {
         function finishedJob(world: WorldState, ownerId: string, outcome: "PAID" | "REFUSED") {
-            addOpenJob(world, { ownerId, status: "COMPLETED", outcome, completedTick: 1, workerId: "agent-bram" });
+            addOpenJob(world, {
+                ownerId,
+                status: "COMPLETED",
+                outcome,
+                completedTick: 1,
+                workerId: "agent-bram",
+            });
         }
 
         it("skips a job from an owner it does not trust to pay", () => {
@@ -408,7 +427,10 @@ describe("decideAction", () => {
             agent.land = 5;
             agent.reputation = 0;
 
-            expect(decideAction(agent, world).action).toMatchObject({ type: "START_FARMING", units: 3 });
+            expect(decideAction(agent, world).action).toMatchObject({
+                type: "START_FARMING",
+                units: 3,
+            });
         });
     });
 
@@ -421,7 +443,11 @@ describe("decideAction", () => {
 
             const proposal = decideAction(agent, world);
 
-            expect(proposal.action).toEqual({ type: "CANCEL_JOB", agentId: agent.id, jobId: "job-7" });
+            expect(proposal.action).toEqual({
+                type: "CANCEL_JOB",
+                agentId: agent.id,
+                jobId: "job-7",
+            });
             expect(proposal.rationale).toBe(
                 "Mira cancels job-7 because workers trust Mira only 20% to pay, so 15 is not worth the work, freeing 1 land.",
             );

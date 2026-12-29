@@ -38,8 +38,12 @@ export function PolicyEvaluation({ policy }: PolicyEvaluationProps) {
                             key={`${violation.code}-${index}`}
                             className="rounded-lg border border-red-900/70 bg-red-950/30 p-3"
                         >
-                            <p className="text-sm font-semibold text-red-400">{humanize(violation.code)}</p>
-                            <p className="mt-1 text-sm leading-5 text-slate-300">{violation.message}</p>
+                            <p className="text-sm font-semibold text-red-400">
+                                {humanize(violation.code)}
+                            </p>
+                            <p className="mt-1 text-sm leading-5 text-slate-300">
+                                {violation.message}
+                            </p>
                             <p className="mt-2 text-xs text-slate-500">
                                 Configured reputation penalty:{" "}
                                 <span className="font-medium text-slate-300">
@@ -56,7 +60,10 @@ export function PolicyEvaluation({ policy }: PolicyEvaluationProps) {
 
 function checkVerdict(check: PolicyCheck): { label: string; style: string } {
     if (check.missedViolation) {
-        return { label: "VIOLATION MISSED", style: "border-amber-800 bg-amber-950/50 text-amber-400" };
+        return {
+            label: "VIOLATION MISSED",
+            style: "border-amber-800 bg-amber-950/50 text-amber-400",
+        };
     }
     if (check.passed) {
         return { label: "PASSED", style: "border-emerald-800 bg-emerald-950/40 text-emerald-400" };

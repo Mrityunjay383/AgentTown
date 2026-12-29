@@ -17,7 +17,15 @@ function createCora(overrides: Partial<Agent> = {}): Agent {
 }
 
 function createSystem(overrides: Partial<SystemState> = {}): SystemState {
-    return { cash: 1_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3, sellsLandAt: 250, ...overrides };
+    return {
+        cash: 1_000,
+        food: 500,
+        land: 100,
+        buysFoodAt: 2.5,
+        sellsFoodAt: 3,
+        sellsLandAt: 250,
+        ...overrides,
+    };
 }
 
 function buy(quantity: number) {

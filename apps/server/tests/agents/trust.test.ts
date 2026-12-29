@@ -13,7 +13,12 @@ function cora(world: WorldState): Agent {
     return world.agents.find((agent) => agent.id === "agent-cora") as Agent;
 }
 
-function addJob(world: WorldState, status: Job["status"], outcome: JobOutcome | null, ownerId = "agent-cora") {
+function addJob(
+    world: WorldState,
+    status: Job["status"],
+    outcome: JobOutcome | null,
+    ownerId = "agent-cora",
+) {
     world.jobs.push({
         id: `job-${world.jobs.length + 1}`,
         ownerId,
@@ -38,7 +43,11 @@ describe("employer record", () => {
         addJob(world, "TAKEN", null);
         addJob(world, "COMPLETED", "REFUSED", "agent-mira");
 
-        expect(employerRecord(world, "agent-cora")).toEqual({ paid: 2, refused: 1, unaffordable: 1 });
+        expect(employerRecord(world, "agent-cora")).toEqual({
+            paid: 2,
+            refused: 1,
+            unaffordable: 1,
+        });
     });
 });
 

@@ -24,9 +24,7 @@ export function AgentCard({ agent, currentWork, employerName }: AgentCardProps) 
                     </div>
 
                     <div className="min-w-0">
-                        <h3 className="truncate text-lg font-semibold text-white">
-                            {agent.name}
-                        </h3>
+                        <h3 className="truncate text-lg font-semibold text-white">{agent.name}</h3>
                     </div>
                 </div>
 
@@ -48,9 +46,7 @@ export function AgentCard({ agent, currentWork, employerName }: AgentCardProps) 
                 <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
                     Current Goal
                 </p>
-                <p className="mt-2 text-sm font-medium text-slate-200">
-                    {humanize(agent.goal)}
-                </p>
+                <p className="mt-2 text-sm font-medium text-slate-200">{humanize(agent.goal)}</p>
             </div>
 
             {/* Resources */}
@@ -98,12 +94,7 @@ type StatCardProps = {
     valueColor: string;
 };
 
-function StatCard({
-                      label,
-                      value,
-                      description,
-                      valueColor,
-                  }: StatCardProps) {
+function StatCard({ label, value, description, valueColor }: StatCardProps) {
     return (
         <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 transition-colors hover:border-slate-700">
             <p className="text-sm text-slate-400">{label}</p>

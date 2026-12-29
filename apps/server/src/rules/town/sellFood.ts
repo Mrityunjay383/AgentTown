@@ -67,9 +67,7 @@ export function sellFoodToTown(
             : `${agent.name} was paid ${cashPaid} cash for ${action.quantity} food at ${price} each, but only delivered ${foodReceived}.`;
 
     const message =
-        reputationGained > 0
-            ? `${saleSummary} Reputation +${reputationGained}.`
-            : saleSummary;
+        reputationGained > 0 ? `${saleSummary} Reputation +${reputationGained}.` : saleSummary;
 
     return { executed: true, message, cashPaid, foodReceived, reputationGained };
 }

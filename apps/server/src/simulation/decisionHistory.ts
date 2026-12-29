@@ -12,9 +12,7 @@ export class DecisionHistory {
     }
 
     getByAgent(agentId: string): DecisionRecord[] {
-        return structuredClone(
-            this.records.filter((record) => record.agentId === agentId),
-        );
+        return structuredClone(this.records.filter((record) => record.agentId === agentId));
     }
 
     clear(): void {

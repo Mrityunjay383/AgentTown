@@ -32,9 +32,7 @@ export function buyFoodFromTown(
     }
 
     if (action.quantity > system.food) {
-        return failed(
-            `Purchase failed: the system has only ${system.food} food.`,
-        );
+        return failed(`Purchase failed: the system has only ${system.food} food.`);
     }
 
     agent.cash -= cost;

@@ -25,8 +25,7 @@ interface TickStart {
 function byPriority(reputationOf: Map<string, number>) {
     return (a: ActionProposal, b: ActionProposal): number => {
         const reputationDifference =
-            (reputationOf.get(b.action.agentId) ?? 0) -
-            (reputationOf.get(a.action.agentId) ?? 0);
+            (reputationOf.get(b.action.agentId) ?? 0) - (reputationOf.get(a.action.agentId) ?? 0);
 
         if (reputationDifference !== 0) {
             return reputationDifference;

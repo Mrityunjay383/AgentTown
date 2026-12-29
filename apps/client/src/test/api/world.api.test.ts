@@ -28,7 +28,14 @@ describe("getWorld", () => {
                     land: 0,
                 },
             ],
-            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 3, sellsFoodAt: 3, sellsLandAt: 250 },
+            system: {
+                cash: 10_000,
+                food: 500,
+                land: 100,
+                buysFoodAt: 3,
+                sellsFoodAt: 3,
+                sellsLandAt: 250,
+            },
             productions: [],
             jobs: [],
         };

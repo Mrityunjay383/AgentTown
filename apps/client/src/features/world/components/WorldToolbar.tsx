@@ -10,7 +10,9 @@ export function WorldToolbar({ tick, isLoading, onRefresh, onAdvanceTick }: Worl
         <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h2 className="text-xl font-semibold">World Overview</h2>
-                <p className="mt-1 text-sm text-slate-400">Monitor agents and control the simulation.</p>
+                <p className="mt-1 text-sm text-slate-400">
+                    Monitor agents and control the simulation.
+                </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">

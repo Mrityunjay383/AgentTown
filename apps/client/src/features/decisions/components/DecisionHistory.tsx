@@ -33,7 +33,11 @@ export function DecisionHistory({ history, isLoading, error }: DecisionHistoryPr
             {!isLoading && history.length > 0 && (
                 <div className="h-[70vh] space-y-3 overflow-y-auto pr-2 [scrollbar-gutter:stable]">
                     {newestFirst.map((decision) => (
-                        <DecisionCard key={decision.id} decision={decision} onSelect={setSelectedDecision} />
+                        <DecisionCard
+                            key={decision.id}
+                            decision={decision}
+                            onSelect={setSelectedDecision}
+                        />
                     ))}
                 </div>
             )}

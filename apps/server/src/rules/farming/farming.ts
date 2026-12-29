@@ -13,13 +13,9 @@ export interface FarmingResult {
     message: string;
 }
 
-export function findCurrentWork(
-    world: WorldState,
-    agentId: string,
-): Production | undefined {
+export function findCurrentWork(world: WorldState, agentId: string): Production | undefined {
     return world.productions.find(
-        (production) =>
-            production.status === "GROWING" && production.workerId === agentId,
+        (production) => production.status === "GROWING" && production.workerId === agentId,
     );
 }
 
@@ -29,10 +25,7 @@ export function isBusy(world: WorldState, agentId: string): boolean {
 
 export function idleLand(world: WorldState, agent: Agent): number {
     const landGrowing = world.productions
-        .filter(
-            (production) =>
-                production.status === "GROWING" && production.ownerId === agent.id,
-        )
+        .filter((production) => production.status === "GROWING" && production.ownerId === agent.id)
         .reduce((total, production) => total + production.units, 0);
 
     const landListedForJobs = world.jobs

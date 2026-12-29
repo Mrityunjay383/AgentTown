@@ -91,7 +91,11 @@ function proposeTakingJob(agent: Agent, option: JobOption, reason: string): Acti
     };
 }
 
-export function proposeBestJob(agent: Agent, world: WorldState, reason: string): ActionProposal | null {
+export function proposeBestJob(
+    agent: Agent,
+    world: WorldState,
+    reason: string,
+): ActionProposal | null {
     const option = bestJobFor(agent, world);
     return option ? proposeTakingJob(agent, option, reason) : null;
 }

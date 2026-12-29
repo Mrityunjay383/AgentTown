@@ -6,14 +6,22 @@ import { FARMING_COST_PER_UNIT, PERSONAL_WORK_CAPACITY } from "../../config/farm
 import { hiringProfitPerUnit } from "../economics.js";
 import { canBuyLand, unitsAgentCanFarm } from "../affordability.js";
 import { workersWouldTake } from "../jobChoice.js";
-import { proposeFarming, proposeJobPosting, proposeLandPurchase, proposeWait } from "../proposals.js";
+import {
+    proposeFarming,
+    proposeJobPosting,
+    proposeLandPurchase,
+    proposeWait,
+} from "../proposals.js";
 
 // Priorities: hire for land beyond its own 3 units; farm its own land; buy
 // more land once all of it is in use; buy 1 food; otherwise wait.
 export function accumulateFood(agent: Agent, world: WorldState): ActionProposal {
     const { sellsFoodAt } = world.system;
     const idle = idleLand(world, agent);
-    const unitsToList = Math.min(PERSONAL_WORK_CAPACITY, Math.max(0, idle - PERSONAL_WORK_CAPACITY));
+    const unitsToList = Math.min(
+        PERSONAL_WORK_CAPACITY,
+        Math.max(0, idle - PERSONAL_WORK_CAPACITY),
+    );
     const canPayToFarmAllIdleLand = availableCash(agent) >= idle * FARMING_COST_PER_UNIT;
     const hiringPaysOff = hiringProfitPerUnit(world, "REPLACEMENT") > 0;
 

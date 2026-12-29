@@ -30,11 +30,7 @@ export function releaseCash(agent: Agent, amount: number): boolean {
     return true;
 }
 
-export function payFromReserve(
-    payer: Agent,
-    recipient: CashHolder,
-    amount: number,
-): boolean {
+export function payFromReserve(payer: Agent, recipient: CashHolder, amount: number): boolean {
     if (!isValidAmount(amount) || amount > payer.reservedCash) {
         return false;
     }

@@ -63,14 +63,18 @@ export function JobBoard({ jobs, agents }: JobBoardProps) {
                                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3 text-sm"
                             >
                                 <span className="text-slate-300">
-                                    {nameOf(job.ownerId)} → {nameOf(job.workerId ?? "")} · tick {job.completedTick}
+                                    {nameOf(job.ownerId)} → {nameOf(job.workerId ?? "")} · tick{" "}
+                                    {job.completedTick}
                                 </span>
                                 <span
                                     className={`font-medium tabular-nums ${
-                                        job.outcome === "PAID" ? "text-emerald-400" : "text-rose-400"
+                                        job.outcome === "PAID"
+                                            ? "text-emerald-400"
+                                            : "text-rose-400"
                                     }`}
                                 >
-                                    {OUTCOME_LABEL[job.outcome ?? "UNAFFORDABLE"]} {job.payment.toLocaleString()}
+                                    {OUTCOME_LABEL[job.outcome ?? "UNAFFORDABLE"]}{" "}
+                                    {job.payment.toLocaleString()}
                                 </span>
                             </li>
                         ))}

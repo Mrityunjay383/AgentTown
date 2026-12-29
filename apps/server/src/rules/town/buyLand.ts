@@ -38,9 +38,7 @@ export function buyLandFromTown(
     }
 
     if (action.units > system.land) {
-        return failed(
-            `Land purchase failed: the system has only ${system.land} land.`,
-        );
+        return failed(`Land purchase failed: the system has only ${system.land} land.`);
     }
 
     agent.cash -= cost;

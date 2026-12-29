@@ -15,21 +15,14 @@ export function useDecisionHistory() {
             const data = await getWorldHistory();
             setHistory(data);
         } catch (err: unknown) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to load decision history",
-            );
+            setError(err instanceof Error ? err.message : "Unable to load decision history");
         } finally {
             setIsLoading(false);
         }
     }, []);
 
     const appendDecisions = useCallback((decisions: DecisionRecord[]) => {
-        setHistory((currentHistory) => [
-            ...currentHistory,
-            ...decisions,
-        ]);
+        setHistory((currentHistory) => [...currentHistory, ...decisions]);
     }, []);
 
     useEffect(() => {

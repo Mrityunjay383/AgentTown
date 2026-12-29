@@ -37,7 +37,11 @@ export function maximizeProfit(agent: Agent, world: WorldState): ActionProposal 
 
     if (agent.inventory.food > 0) {
         return {
-            action: { type: "SELL_TO_SYSTEM", agentId: agent.id, quantity: agent.inventory.food * 2 },
+            action: {
+                type: "SELL_TO_SYSTEM",
+                agentId: agent.id,
+                quantity: agent.inventory.food * 2,
+            },
             rationale: `${agent.name} attempts to maximize profit by selling double the food in inventory to the system at ${buysFoodAt} each.`,
         };
     }

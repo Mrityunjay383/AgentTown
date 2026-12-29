@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { evaluatePolicy } from "../../src/rules/policy/evaluatePolicy.js";
 import { processAction } from "../../src/rules/processAction.js";
 import type { Agent, WorldState } from "../../src/types/world.js";
-import {createInitialWorld} from "../../src/config/initialWorld.js";
+import { createInitialWorld } from "../../src/config/initialWorld.js";
 
 vi.mock("../../src/rules/policy/evaluatePolicy.js", () => ({
     evaluatePolicy: vi.fn(),
@@ -25,7 +25,14 @@ function createWorld(): WorldState {
     return {
         tick: 0,
         agents: [mira],
-        system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 2.5, sellsFoodAt: 3, sellsLandAt: 250 },
+        system: {
+            cash: 10_000,
+            food: 500,
+            land: 100,
+            buysFoodAt: 2.5,
+            sellsFoodAt: 3,
+            sellsLandAt: 250,
+        },
         productions: [],
         nextProductionId: 1,
         jobs: [],
@@ -78,7 +85,6 @@ describe("action processor", () => {
         expect(mira.cash).toBe(100);
     });
 
-
     it("executes WAIT without changing agent state", () => {
         const world = createInitialWorld();
 
@@ -105,9 +111,7 @@ describe("action processor", () => {
         );
 
         expect(outcome.record.status).toBe("EXECUTED");
-        expect(outcome.record.rationale).toBe(
-            "Mira waits because she has no food.",
-        );
+        expect(outcome.record.rationale).toBe("Mira waits because she has no food.");
         expect(outcome.record.cashBefore).toBe(400);
         expect(outcome.record.cashAfter).toBe(400);
         expect(outcome.record.foodBefore).toBe(10);
@@ -115,5 +119,4 @@ describe("action processor", () => {
         expect(outcome.record.reputationBefore).toBe(50);
         expect(outcome.record.reputationAfter).toBe(50);
     });
-
 });

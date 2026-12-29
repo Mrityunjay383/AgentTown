@@ -46,15 +46,34 @@ export function DecisionCard({ decision, onSelect }: DecisionCardProps) {
             </div>
 
             <div className="space-y-3">
-                <LabelledText label="Rationale" text={decision.rationale || "No rationale provided."} />
+                <LabelledText
+                    label="Rationale"
+                    text={decision.rationale || "No rationale provided."}
+                />
                 <LabelledText label="Outcome" text={decision.outcomeMessage} />
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-800 pt-3 sm:grid-cols-4">
-                <ResourceChange label="Reputation" before={decision.reputationBefore} after={decision.reputationAfter} />
-                <ResourceChange label="Cash" before={decision.cashBefore} after={decision.cashAfter} />
-                <ResourceChange label="Food" before={decision.foodBefore} after={decision.foodAfter} />
-                <ResourceChange label="Land" before={decision.landBefore} after={decision.landAfter} />
+                <ResourceChange
+                    label="Reputation"
+                    before={decision.reputationBefore}
+                    after={decision.reputationAfter}
+                />
+                <ResourceChange
+                    label="Cash"
+                    before={decision.cashBefore}
+                    after={decision.cashAfter}
+                />
+                <ResourceChange
+                    label="Food"
+                    before={decision.foodBefore}
+                    after={decision.foodAfter}
+                />
+                <ResourceChange
+                    label="Land"
+                    before={decision.landBefore}
+                    after={decision.landAfter}
+                />
             </div>
         </article>
     );

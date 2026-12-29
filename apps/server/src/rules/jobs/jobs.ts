@@ -1,16 +1,11 @@
 import type { Agent, Job, JobOutcome, WorldState } from "../../types/world.js";
 import type { PaymentDecider } from "../../types/brain.js";
-import type {
-    AcceptJobAction,
-    CancelJobAction,
-    PostJobAction,
-} from "../../types/action.js";
+import type { AcceptJobAction, CancelJobAction, PostJobAction } from "../../types/action.js";
 import { createProduction, idleLand } from "../farming/farming.js";
 import { FARMING_COST_PER_UNIT, PERSONAL_WORK_CAPACITY } from "../../config/farming.js";
 import { availableCash } from "../reservations.js";
 import { createWorldSnapshot } from "../../simulation/worldSnapshot.js";
 import { FINISHED_JOB_FEEDBACK, UNPAID_WORK_PENALTY } from "../../config/reputation.js";
-
 
 export interface JobCompletion {
     jobId: string;
@@ -35,19 +30,13 @@ export function openJobs(world: WorldState): Job[] {
     return world.jobs.filter((job) => job.status === "OPEN");
 }
 
-export function postJob(
-    world: WorldState,
-    owner: Agent,
-    action: PostJobAction,
-): JobResult {
+export function postJob(world: WorldState, owner: Agent, action: PostJobAction): JobResult {
     if (
         !Number.isInteger(action.units) ||
         action.units <= 0 ||
         action.units > PERSONAL_WORK_CAPACITY
     ) {
-        return fail(
-            `Job not posted: a job must cover 1 to ${PERSONAL_WORK_CAPACITY} land units.`,
-        );
+        return fail(`Job not posted: a job must cover 1 to ${PERSONAL_WORK_CAPACITY} land units.`);
     }
 
     if (!Number.isFinite(action.payment) || action.payment <= 0) {
@@ -84,11 +73,7 @@ export function postJob(
     };
 }
 
-export function cancelJob(
-    world: WorldState,
-    owner: Agent,
-    action: CancelJobAction,
-): JobResult {
+export function cancelJob(world: WorldState, owner: Agent, action: CancelJobAction): JobResult {
     const job = world.jobs.find((candidate) => candidate.id === action.jobId);
 
     if (!job) {
@@ -111,11 +96,7 @@ export function cancelJob(
     };
 }
 
-export function acceptJob(
-    world: WorldState,
-    worker: Agent,
-    action: AcceptJobAction,
-): JobResult {
+export function acceptJob(world: WorldState, worker: Agent, action: AcceptJobAction): JobResult {
     const job = world.jobs.find((candidate) => candidate.id === action.jobId);
 
     if (!job) {

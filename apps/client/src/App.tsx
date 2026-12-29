@@ -41,7 +41,9 @@ function App() {
                             </div>
                         )}
 
-                        {isLoading && !world && <p className="animate-pulse text-slate-400">Loading world...</p>}
+                        {isLoading && !world && (
+                            <p className="animate-pulse text-slate-400">Loading world...</p>
+                        )}
 
                         {world && (
                             <>
@@ -53,7 +55,11 @@ function App() {
                     </section>
 
                     <aside className="min-w-0 lg:sticky lg:top-6">
-                        <DecisionHistory history={history} isLoading={isHistoryLoading} error={historyError} />
+                        <DecisionHistory
+                            history={history}
+                            isLoading={isHistoryLoading}
+                            error={historyError}
+                        />
                     </aside>
                 </div>
             </div>

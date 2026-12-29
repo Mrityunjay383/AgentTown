@@ -1,4 +1,5 @@
 import type { Agent, Job, JobOutcome, WorldState } from "../../types/world.js";
+import type { PaymentDecider } from "../../types/brain.js";
 import type {
     AcceptJobAction,
     CancelJobAction,
@@ -8,20 +9,8 @@ import { createProduction, idleLand } from "../farming/farming.js";
 import { FARMING_COST_PER_UNIT, PERSONAL_WORK_CAPACITY } from "../../config/farming.js";
 import { availableCash } from "../reservations.js";
 import { createWorldSnapshot } from "../../simulation/worldSnapshot.js";
+import { FINISHED_JOB_FEEDBACK, UNPAID_WORK_PENALTY } from "../../config/reputation.js";
 
-export const UNPAID_WORK_PENALTY = 10;
-export const FINISHED_JOB_FEEDBACK = 1;
-
-export interface PaymentDecision {
-    pay: boolean;
-    rationale: string;
-}
-
-export type PaymentDecider = (
-    owner: Agent,
-    job: Job,
-    world: WorldState,
-) => PaymentDecision;
 
 export interface JobCompletion {
     jobId: string;

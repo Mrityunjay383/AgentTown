@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { settleLandPurchase } from "../../../src/rules/town/landPurchase.js";
+import { buyLandFromTown } from "../../../src/rules/town/buyLand.js";
 import type { Agent, SystemState } from "../../../src/types/world.js";
 
 function createMira(overrides: Partial<Agent> = {}): Agent {
@@ -37,7 +37,7 @@ describe("land purchase", () => {
         const mira = createMira();
         const system = createSystem();
 
-        const result = settleLandPurchase(mira, system, buyLand(2));
+        const result = buyLandFromTown(mira, system, buyLand(2));
 
         expect(result.executed).toBe(true);
         expect(result.cashPaid).toBe(500);
@@ -52,7 +52,7 @@ describe("land purchase", () => {
         const mira = createMira();
         const system = createSystem();
 
-        settleLandPurchase(mira, system, buyLand(1));
+        buyLandFromTown(mira, system, buyLand(1));
 
         expect(mira.cash + system.cash).toBe(1_600);
         expect(mira.land + system.land).toBe(100);
@@ -62,7 +62,7 @@ describe("land purchase", () => {
         const mira = createMira({ cash: 600, reservedCash: 400 });
         const system = createSystem();
 
-        const result = settleLandPurchase(mira, system, buyLand(1));
+        const result = buyLandFromTown(mira, system, buyLand(1));
 
         expect(result.executed).toBe(false);
         expect(result.message).toContain("has 200 available cash");
@@ -74,7 +74,7 @@ describe("land purchase", () => {
         const mira = createMira({ cash: 499 });
         const system = createSystem();
 
-        const result = settleLandPurchase(mira, system, buyLand(2));
+        const result = buyLandFromTown(mira, system, buyLand(2));
 
         expect(result.executed).toBe(false);
         expect(result.message).toContain("has 499 available cash");
@@ -86,7 +86,7 @@ describe("land purchase", () => {
         const mira = createMira();
         const system = createSystem({ land: 1 });
 
-        const result = settleLandPurchase(mira, system, buyLand(2));
+        const result = buyLandFromTown(mira, system, buyLand(2));
 
         expect(result.executed).toBe(false);
         expect(mira).toEqual(createMira());
@@ -98,7 +98,7 @@ describe("land purchase", () => {
             const mira = createMira();
             const system = createSystem();
 
-            const result = settleLandPurchase(mira, system, buyLand(units));
+            const result = buyLandFromTown(mira, system, buyLand(units));
 
             expect(result.executed).toBe(false);
             expect(mira).toEqual(createMira());

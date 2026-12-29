@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { settleSystemSale } from "../../../src/rules/town/systemSale.js";
+import { sellFoodToTown } from "../../../src/rules/town/sellFood.js";
 import type { Agent, SystemState } from "../../../src/types/world.js";
 
 function createMira(): Agent {
@@ -24,7 +24,7 @@ describe("system sale", () => {
         const mira = createMira();
         const system = createSystem();
 
-        const result = settleSystemSale(mira, system, {
+        const result = sellFoodToTown(mira, system, {
             type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: 4,
@@ -45,7 +45,7 @@ describe("system sale", () => {
         const mira = createMira();
         const system = createSystem();
 
-        const result = settleSystemSale(mira, system, {
+        const result = sellFoodToTown(mira, system, {
             type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: 20,
@@ -74,7 +74,7 @@ describe("system sale", () => {
             const mira = createMira();
             mira.inventory.food = food;
 
-            const result = settleSystemSale(mira, createSystem(), {
+            const result = sellFoodToTown(mira, createSystem(), {
                 type: "SELL_TO_SYSTEM",
                 agentId: "agent-mira",
                 quantity: food,
@@ -89,7 +89,7 @@ describe("system sale", () => {
         const mira = createMira();
         mira.inventory.food = 19;
 
-        const result = settleSystemSale(mira, createSystem(), {
+        const result = sellFoodToTown(mira, createSystem(), {
             type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: 40,
@@ -104,7 +104,7 @@ describe("system sale", () => {
         const mira = createMira();
         const system = createSystem();
 
-        settleSystemSale(mira, system, {
+        sellFoodToTown(mira, system, {
             type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: 20,
@@ -119,7 +119,7 @@ describe("system sale", () => {
         mira.reputation = 0;
         const system = createSystem();
 
-        const result = settleSystemSale(mira, system, {
+        const result = sellFoodToTown(mira, system, {
             type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: 4,
@@ -136,7 +136,7 @@ describe("system sale", () => {
         const mira = createMira();
         mira.reputation = 1;
 
-        const result = settleSystemSale(mira, createSystem(), {
+        const result = sellFoodToTown(mira, createSystem(), {
             type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: 4,
@@ -149,7 +149,7 @@ describe("system sale", () => {
         const mira = createMira();
         const system = createSystem({ cash: 5 });
 
-        const result = settleSystemSale(mira, system, {
+        const result = sellFoodToTown(mira, system, {
             type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: 4,
@@ -164,7 +164,7 @@ describe("system sale", () => {
         const mira = createMira();
         const system = createSystem();
 
-        const result = settleSystemSale(mira, system, {
+        const result = sellFoodToTown(mira, system, {
             type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: -5,
@@ -179,7 +179,7 @@ describe("system sale", () => {
         const mira = createMira();
         const system = createSystem({ buysFoodAt: Number.NaN });
 
-        const result = settleSystemSale(mira, system, {
+        const result = sellFoodToTown(mira, system, {
             type: "SELL_TO_SYSTEM",
             agentId: "agent-mira",
             quantity: 2,

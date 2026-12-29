@@ -1,0 +1,3 @@
+export const FOOD_PER_REPUTATION_POINT = 20;
+export const FINISHED_JOB_FEEDBACK = 1;
+export const UNPAID_WORK_PENALTY = 10;

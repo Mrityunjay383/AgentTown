@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { settleSystemPurchase } from "../../../src/rules/town/systemPurchase.js";
+import { buyFoodFromTown } from "../../../src/rules/town/buyFood.js";
 import type { Agent, SystemState } from "../../../src/types/world.js";
 
 function createCora(overrides: Partial<Agent> = {}): Agent {
@@ -29,7 +29,7 @@ describe("system purchase", () => {
         const cora = createCora();
         const system = createSystem();
 
-        const result = settleSystemPurchase(cora, system, buy(4));
+        const result = buyFoodFromTown(cora, system, buy(4));
 
         expect(result.executed).toBe(true);
         expect(result.cashPaid).toBe(12);
@@ -43,7 +43,7 @@ describe("system purchase", () => {
         const cora = createCora();
         const system = createSystem();
 
-        settleSystemPurchase(cora, system, buy(7));
+        buyFoodFromTown(cora, system, buy(7));
 
         expect(cora.cash + system.cash).toBe(1_100);
         expect(cora.inventory.food + system.food).toBe(510);
@@ -53,7 +53,7 @@ describe("system purchase", () => {
         const cora = createCora({ cash: 100, reservedCash: 95 });
         const system = createSystem();
 
-        const result = settleSystemPurchase(cora, system, buy(2));
+        const result = buyFoodFromTown(cora, system, buy(2));
 
         expect(result.executed).toBe(false);
         expect(result.message).toContain("has 5 available cash");
@@ -64,7 +64,7 @@ describe("system purchase", () => {
         const cora = createCora({ cash: 5 });
         const system = createSystem();
 
-        const result = settleSystemPurchase(cora, system, buy(2));
+        const result = buyFoodFromTown(cora, system, buy(2));
 
         expect(result.executed).toBe(false);
         expect(result.message).toContain("has 5 available cash");
@@ -76,7 +76,7 @@ describe("system purchase", () => {
         const cora = createCora();
         const system = createSystem({ food: 1 });
 
-        const result = settleSystemPurchase(cora, system, buy(2));
+        const result = buyFoodFromTown(cora, system, buy(2));
 
         expect(result.executed).toBe(false);
         expect(cora).toEqual(createCora());
@@ -87,7 +87,7 @@ describe("system purchase", () => {
         const cora = createCora();
         const system = createSystem();
 
-        const result = settleSystemPurchase(cora, system, buy(0));
+        const result = buyFoodFromTown(cora, system, buy(0));
 
         expect(result.executed).toBe(false);
         expect(cora).toEqual(createCora());

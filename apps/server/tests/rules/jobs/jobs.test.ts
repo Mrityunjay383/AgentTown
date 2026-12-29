@@ -4,12 +4,11 @@ import {
     acceptJob,
     cancelJob,
     completeJob,
-    FINISHED_JOB_FEEDBACK,
     openJobs,
     postJob,
-    UNPAID_WORK_PENALTY,
 } from "../../../src/rules/jobs/jobs.js";
-import type { PaymentDecider } from "../../../src/rules/jobs/jobs.js";
+import { FINISHED_JOB_FEEDBACK, UNPAID_WORK_PENALTY } from "../../../src/config/reputation.js";
+import type { PaymentDecider } from "../../../src/types/brain.js";
 import {
     harvestReadyProductions,
     idleLand,

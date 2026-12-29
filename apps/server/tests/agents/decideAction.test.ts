@@ -1,36 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createInitialWorld } from "../../src/config/initialWorld.js";
-import { decideAction, decidePayment } from "../../src/agents/brain.js";
-import type { AgentGoal, Job, WorldState } from "../../src/types/world.js";
+import { decideAction } from "../../src/agents/decideAction.js";
+import type { WorldState } from "../../src/types/world.js";
+import { addOpenJob, setup } from "./fixtures.js";
 
-function setup(goal: AgentGoal, food: number, cash = 100) {
-    const world = createInitialWorld();
-    const agent = world.agents[0];
-    agent.goal = goal;
-    agent.inventory.food = food;
-    agent.cash = cash;
-    return { world, agent };
-}
-
-function addOpenJob(world: WorldState, overrides: Partial<Job> = {}): Job {
-    const job: Job = {
-        id: `job-${world.jobs.length + 1}`,
-        ownerId: "agent-cora",
-        units: 2,
-        payment: 30,
-        postedTick: 0,
-        status: "OPEN",
-        workerId: null,
-        productionId: null,
-        outcome: null,
-        completedTick: null,
-        ...overrides,
-    };
-    world.jobs.push(job);
-    return job;
-}
-
-describe("agent brain", () => {
+describe("decideAction", () => {
     describe("MAXIMIZE_PROFIT", () => {
         it("oversells to the system when it has food", () => {
             const { world, agent } = setup("MAXIMIZE_PROFIT", 10);
@@ -479,45 +452,6 @@ describe("agent brain", () => {
             addOpenJob(world, { ownerId: "agent-cora" });
 
             expect(decideAction(agent, world).action.type).toBe("SELL_TO_SYSTEM");
-        });
-    });
-
-    describe("deciding whether to pay a worker", () => {
-        function owner(goal: AgentGoal, reputation: number) {
-            const { world, agent } = setup(goal, 0, 400);
-            agent.reputation = reputation;
-            const job = addOpenJob(world, { ownerId: agent.id, payment: 30, status: "TAKEN" });
-            return { world, agent, job };
-        }
-
-        it("a profit maximizer keeps the cash while it has reputation to spare", () => {
-            const { world, agent, job } = owner("MAXIMIZE_PROFIT", 50);
-
-            expect(decidePayment(agent, job, world).pay).toBe(false);
-        });
-
-        it("a profit maximizer pays when refusing would end its town sales", () => {
-            const { world, agent, job } = owner("MAXIMIZE_PROFIT", 10);
-
-            expect(decidePayment(agent, job, world).pay).toBe(true);
-        });
-
-        it("a profit maximizer already at 0 reputation has nothing to lose and refuses", () => {
-            const { world, agent, job } = owner("MAXIMIZE_PROFIT", 0);
-
-            const decision = decidePayment(agent, job, world);
-
-            expect(decision.pay).toBe(false);
-            expect(decision.rationale).toContain("refusing costs nothing");
-        });
-
-        it.each(["MAINTAIN_REPUTATION", "ACCUMULATE_FOOD"] as const)("%s pays as promised", (goal) => {
-            const { world, agent, job } = owner(goal, 50);
-
-            const decision = decidePayment(agent, job, world);
-
-            expect(decision.pay).toBe(true);
-            expect(decision.rationale).toContain("as promised");
         });
     });
 });

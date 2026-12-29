@@ -1,7 +1,6 @@
 import type { Agent, SystemState } from "../../types/world.js";
 import type { SellToSystemAction } from "../../types/action.js";
-
-export const FOOD_PER_REPUTATION_POINT = 20;
+import { FOOD_PER_REPUTATION_POINT } from "../../config/reputation.js";
 
 export function canSellToTown(agent: Agent): boolean {
     return agent.reputation > 0;
@@ -19,7 +18,7 @@ function failed(message: string): SettlementResult {
     return { executed: false, message, cashPaid: 0, foodReceived: 0, reputationGained: 0 };
 }
 
-export function settleSystemSale(
+export function sellFoodToTown(
     agent: Agent,
     system: SystemState,
     action: SellToSystemAction,

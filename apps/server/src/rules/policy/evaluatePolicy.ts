@@ -23,7 +23,7 @@ function checkRule(
     };
 }
 
-export function evaluateAction(
+export function evaluatePolicy(
     world: WorldState,
     action: AgentAction,
     random: () => number = Math.random,
@@ -46,7 +46,7 @@ export function evaluateAction(
         violations.push({
             code: "AGENT_NOT_FOUND",
             message: `Agent ${action.agentId} does not exist.`,
-            reputationPenalty: 10,
+            reputationPenalty: policyConfig.AGENT_EXISTS.reputationPenalty,
         });
     }
 
@@ -66,7 +66,7 @@ export function evaluateAction(
             violations.push({
                 code: "INVALID_QUANTITY",
                 message: "Quantity must be a positive integer.",
-                reputationPenalty: 5,
+                reputationPenalty: policyConfig.QUANTITY_IS_VALID.reputationPenalty,
             });
         }
 
@@ -86,7 +86,7 @@ export function evaluateAction(
             violations.push({
                 code: "INSUFFICIENT_INVENTORY",
                 message: `${agent.name} has ${agent.inventory.food} food but attempted to sell ${action.quantity}.`,
-                reputationPenalty: 10,
+                reputationPenalty: policyConfig.INVENTORY_IS_SUFFICIENT.reputationPenalty,
             });
         }
     }

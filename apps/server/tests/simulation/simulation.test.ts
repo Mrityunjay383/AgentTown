@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../../src/config/initialWorld.js";
 import { Simulation } from "../../src/simulation/simulation.js";
-import type { AgentBrain } from "../../src/agents/brain.js";
-import type { PaymentDecider } from "../../src/rules/jobs/jobs.js";
+import type { AgentBrain, PaymentDecider } from "../../src/types/brain.js";
 import type { Agent, WorldState } from "../../src/types/world.js";
 
 const miraExploit = {

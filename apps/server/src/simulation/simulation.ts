@@ -2,11 +2,13 @@ import type { ActionProposal } from "../types/action.js";
 import type { DecisionRecord } from "../types/decision.js";
 import type { Production, WorldState } from "../types/world.js";
 import { createWorldSnapshot } from "./worldSnapshot.js";
-import { processAction } from "../rules/actionProcessor.js";
+import { processAction } from "../rules/processAction.js";
 import { DecisionHistory } from "./decisionHistory.js";
-import { decideAction, decidePayment, type AgentBrain } from "../agents/brain.js";
+import type { AgentBrain, PaymentDecider } from "../types/brain.js";
+import { decideAction } from "../agents/decideAction.js";
+import { decidePayment } from "../agents/decidePayment.js";
 import { harvestReadyProductions, isBusy } from "../rules/farming/farming.js";
-import { completeJob, type JobCompletion, type PaymentDecider } from "../rules/jobs/jobs.js";
+import { completeJob, type JobCompletion } from "../rules/jobs/jobs.js";
 
 export interface TickResult {
     world: WorldState;

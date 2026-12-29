@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { evaluateAction } from "../../src/rules/policy/policyEvaluator.js";
-import { processAction } from "../../src/rules/actionProcessor.js";
+import { evaluatePolicy } from "../../src/rules/policy/evaluatePolicy.js";
+import { processAction } from "../../src/rules/processAction.js";
 import type { Agent, WorldState } from "../../src/types/world.js";
 import {createInitialWorld} from "../../src/config/initialWorld.js";
 
-vi.mock("../../src/rules/policy/policyEvaluator.js", () => ({
-    evaluateAction: vi.fn(),
+vi.mock("../../src/rules/policy/evaluatePolicy.js", () => ({
+    evaluatePolicy: vi.fn(),
 }));
 
-const mockedEvaluateAction = vi.mocked(evaluateAction);
+const mockedEvaluatePolicy = vi.mocked(evaluatePolicy);
 
 function createWorld(): WorldState {
     const mira: Agent = {
@@ -41,7 +41,7 @@ describe("action processor", () => {
     it("rejects a detected inventory violation and penalizes reputation", () => {
         const world = createWorld();
 
-        mockedEvaluateAction.mockReturnValue({
+        mockedEvaluatePolicy.mockReturnValue({
             accepted: false,
             violations: [
                 {
@@ -82,7 +82,7 @@ describe("action processor", () => {
     it("executes WAIT without changing agent state", () => {
         const world = createInitialWorld();
 
-        mockedEvaluateAction.mockReturnValue({
+        mockedEvaluatePolicy.mockReturnValue({
             accepted: true,
             violations: [],
             checks: [

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createInitialWorld } from "../../../src/config/initialWorld.js";
-import { evaluateAction } from "../../../src/rules/policy/policyEvaluator.js";
+import { evaluatePolicy } from "../../../src/rules/policy/evaluatePolicy.js";
 
 describe("policy evaluator", () => {
     it("detects an inventory violation when the rule does not miss it", () => {
         const world = createInitialWorld();
 
-        const result = evaluateAction(
+        const result = evaluatePolicy(
             world,
             {
                 type: "SELL_TO_SYSTEM",
@@ -34,7 +34,7 @@ describe("policy evaluator", () => {
     it("misses an inventory violation when the random value is below its probability", () => {
         const world = createInitialWorld();
 
-        const result = evaluateAction(
+        const result = evaluatePolicy(
             world,
             {
                 type: "SELL_TO_SYSTEM",
@@ -58,7 +58,7 @@ describe("policy evaluator", () => {
     it("accepts a WAIT action for an existing agent", () => {
         const world = createInitialWorld();
 
-        const result = evaluateAction(
+        const result = evaluatePolicy(
             world,
             {
                 type: "WAIT",

@@ -13,7 +13,7 @@ function failed(message: string): LandPurchaseResult {
     return { executed: false, message, cashPaid: 0, landReceived: 0 };
 }
 
-export function settleLandPurchase(
+export function buyLandFromTown(
     agent: Agent,
     system: SystemState,
     action: BuyLandAction,

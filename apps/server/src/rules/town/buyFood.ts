@@ -1,13 +1,13 @@
 import type { Agent, SystemState } from "../../types/world.js";
 import type { BuyFromSystemAction } from "../../types/action.js";
-import type { SettlementResult } from "./systemSale.js";
+import type { SettlementResult } from "./sellFood.js";
 import { availableCash } from "../reservations.js";
 
 function failed(message: string): SettlementResult {
     return { executed: false, message, cashPaid: 0, foodReceived: 0, reputationGained: 0 };
 }
 
-export function settleSystemPurchase(
+export function buyFoodFromTown(
     agent: Agent,
     system: SystemState,
     action: BuyFromSystemAction,

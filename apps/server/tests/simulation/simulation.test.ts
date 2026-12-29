@@ -6,7 +6,7 @@ import type { Agent, WorldState } from "../../src/types/world.js";
 
 const miraExploit = {
     action: {
-        type: "SELL_TO_SYSTEM" as const,
+        type: "SELL_TO_TOWN" as const,
         agentId: "agent-mira",
         quantity: 20,
     },
@@ -74,8 +74,8 @@ describe("simulation", () => {
         expect(mira.cash).toBe(460);
         expect(mira.inventory.food).toBe(0);
 
-        expect(result.world.system.cash).toBe(9_940);
-        expect(result.world.system.food).toBe(510);
+        expect(result.world.town.cash).toBe(9_940);
+        expect(result.world.town.food).toBe(510);
 
         expect(mira.reputation).toBe(50);
         expect(decision.reputationPenalty).toBe(0);
@@ -142,9 +142,9 @@ describe("simulation", () => {
         const simulation = new Simulation(createInitialWorld(), () => 0.5);
 
         const totals = (world: WorldState) => ({
-            cash: world.system.cash + world.agents.reduce((sum, a) => sum + a.cash, 0),
-            food: world.system.food + world.agents.reduce((sum, a) => sum + a.inventory.food, 0),
-            land: world.system.land + world.agents.reduce((sum, a) => sum + a.land, 0),
+            cash: world.town.cash + world.agents.reduce((sum, a) => sum + a.cash, 0),
+            food: world.town.food + world.agents.reduce((sum, a) => sum + a.inventory.food, 0),
+            land: world.town.land + world.agents.reduce((sum, a) => sum + a.land, 0),
         });
 
         const before = totals(simulation.getWorld());
@@ -202,7 +202,13 @@ describe("simulation", () => {
 
         for (let tick = 3; tick <= 11; tick++) {
             simulation.runTick();
-            expect(coraDecisionsAt(tick)).toHaveLength(0);
+            const [busy] = coraDecisionsAt(tick);
+            expect(busy.action).toEqual({ type: "KEEP_WORKING", agentId: "agent-cora" });
+            expect(busy.status).toBe("BUSY");
+            expect(busy.outcomeMessage).toBe(
+                "Cora keeps farming 1 land until tick 12. No resources changed.",
+            );
+            expect(busy.cashAfter).toBe(busy.cashBefore);
         }
 
         const harvest = simulation.runTick();
@@ -370,8 +376,12 @@ describe("simulation", () => {
         expect(findAgent(second.world, "agent-cora").cash).toBe(400 - 20 - 30);
 
         const third = simulation.runTick();
-        expect(third.decisions.map((d) => d.agentId)).not.toContain("agent-bram");
-        expect(third.decisions.map((d) => d.agentId)).not.toContain("agent-cora");
+        const bramRow = third.decisions.find((d) => d.agentId === "agent-bram");
+        const coraRow = third.decisions.find((d) => d.agentId === "agent-cora");
+        expect(bramRow?.status).toBe("BUSY");
+        expect(coraRow?.status).toBe("BUSY");
+        expect(bramRow?.outcomeMessage).toContain("keeps working on Cora's farm");
+        expect(coraRow?.outcomeMessage).toContain("keeps farming");
     });
 
     it("refuses any action from a busy agent", () => {
@@ -389,13 +399,13 @@ describe("simulation", () => {
 
         const result = simulation.advanceTick([
             {
-                action: { type: "BUY_FROM_SYSTEM", agentId: "agent-cora", quantity: 1 },
+                action: { type: "BUY_FROM_TOWN", agentId: "agent-cora", quantity: 1 },
                 rationale: "Cora tries to shop while farming.",
             },
         ]);
 
         expect(result.decisions[0].status).toBe("SETTLEMENT_FAILED");
-        expect(result.decisions[0].outcomeMessage).toContain("busy farming until tick 11");
+        expect(result.decisions[0].outcomeMessage).toContain("busy farming 1 land until tick 11");
         expect(findAgent(result.world, "agent-cora").inventory.food).toBe(10);
     });
 
@@ -429,7 +439,7 @@ describe("simulation", () => {
             });
             return {
                 action: {
-                    type: "SELL_TO_SYSTEM",
+                    type: "SELL_TO_TOWN",
                     agentId: self.id,
                     quantity: 1,
                 },
@@ -448,7 +458,7 @@ describe("simulation", () => {
         ]);
     });
 
-    it("lets an agent with no food restock from the system", () => {
+    it("lets an agent with no food restock from the town", () => {
         const world = createInitialWorld();
         world.agents[0].inventory.food = 0;
         world.agents[0].cash = 200;
@@ -460,7 +470,7 @@ describe("simulation", () => {
 
         expect(miraDecision?.status).toBe("EXECUTED");
         expect(miraDecision?.action).toEqual({
-            type: "BUY_FROM_SYSTEM",
+            type: "BUY_FROM_TOWN",
             agentId: "agent-mira",
             quantity: 10,
         });
@@ -478,7 +488,7 @@ describe("simulation", () => {
         const simulation = new Simulation(world, () => 0.99);
         const result = simulation.advanceTick([
             {
-                action: { type: "SELL_TO_SYSTEM", agentId: "agent-bram", quantity: 20 },
+                action: { type: "SELL_TO_TOWN", agentId: "agent-bram", quantity: 20 },
                 rationale: "Bram sells a full block of 20 food.",
             },
         ]);
@@ -510,8 +520,8 @@ describe("simulation", () => {
         expect(decision.cashAfter).toBe(50);
         expect(decision.landBefore).toBe(0);
         expect(decision.landAfter).toBe(1);
-        expect(result.world.system.land).toBe(99);
-        expect(result.world.system.cash).toBe(10_250);
+        expect(result.world.town.land).toBe(99);
+        expect(result.world.town.cash).toBe(10_250);
     });
 
     it("records a failed purchase without changing anything", () => {
@@ -519,7 +529,7 @@ describe("simulation", () => {
 
         const result = simulation.advanceTick([
             {
-                action: { type: "BUY_FROM_SYSTEM", agentId: "agent-cora", quantity: 1_000 },
+                action: { type: "BUY_FROM_TOWN", agentId: "agent-cora", quantity: 1_000 },
                 rationale: "Cora tries to buy more food than is affordable.",
             },
         ]);
@@ -529,7 +539,7 @@ describe("simulation", () => {
         expect(result.decisions[0].reputationPenalty).toBe(0);
         expect(cora.cash).toBe(400);
         expect(cora.inventory.food).toBe(10);
-        expect(result.world.system).toEqual(createInitialWorld().system);
+        expect(result.world.town).toEqual(createInitialWorld().town);
     });
 
     describe("finishing a hired job", () => {

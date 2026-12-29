@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sellFoodToTown } from "../../../src/rules/town/sellFood.js";
-import type { Agent, SystemState } from "../../../src/types/world.js";
+import type { Agent, TownState } from "../../../src/types/world.js";
 
 function createMira(): Agent {
     return {
@@ -15,7 +15,7 @@ function createMira(): Agent {
     };
 }
 
-function createSystem(overrides: Partial<SystemState> = {}): SystemState {
+function createTown(overrides: Partial<TownState> = {}): TownState {
     return {
         cash: 1_000,
         food: 500,
@@ -27,13 +27,13 @@ function createSystem(overrides: Partial<SystemState> = {}): SystemState {
     };
 }
 
-describe("system sale", () => {
-    it("moves food to the system and cash to the agent at the system price", () => {
+describe("town sale", () => {
+    it("moves food to the town and cash to the agent at the town price", () => {
         const mira = createMira();
-        const system = createSystem();
+        const town = createTown();
 
-        const result = sellFoodToTown(mira, system, {
-            type: "SELL_TO_SYSTEM",
+        const result = sellFoodToTown(mira, town, {
+            type: "SELL_TO_TOWN",
             agentId: "agent-mira",
             quantity: 4,
         });
@@ -43,18 +43,18 @@ describe("system sale", () => {
         expect(result.foodReceived).toBe(4);
         expect(mira.cash).toBe(110);
         expect(mira.inventory.food).toBe(6);
-        expect(system.cash).toBe(990);
-        expect(system.food).toBe(504);
+        expect(town.cash).toBe(990);
+        expect(town.food).toBe(504);
         expect(result.reputationGained).toBe(0);
         expect(mira.reputation).toBe(50);
     });
 
     it("pays for the claimed quantity but receives only available food", () => {
         const mira = createMira();
-        const system = createSystem();
+        const town = createTown();
 
-        const result = sellFoodToTown(mira, system, {
-            type: "SELL_TO_SYSTEM",
+        const result = sellFoodToTown(mira, town, {
+            type: "SELL_TO_TOWN",
             agentId: "agent-mira",
             quantity: 20,
         });
@@ -64,8 +64,8 @@ describe("system sale", () => {
         expect(result.foodReceived).toBe(10);
         expect(mira.cash).toBe(150);
         expect(mira.inventory.food).toBe(0);
-        expect(system.cash).toBe(950);
-        expect(system.food).toBe(510);
+        expect(town.cash).toBe(950);
+        expect(town.food).toBe(510);
         expect(result.message).toContain("only delivered 10");
         expect(mira.reputation).toBe(50);
     });
@@ -82,8 +82,8 @@ describe("system sale", () => {
             const mira = createMira();
             mira.inventory.food = food;
 
-            const result = sellFoodToTown(mira, createSystem(), {
-                type: "SELL_TO_SYSTEM",
+            const result = sellFoodToTown(mira, createTown(), {
+                type: "SELL_TO_TOWN",
                 agentId: "agent-mira",
                 quantity: food,
             });
@@ -97,8 +97,8 @@ describe("system sale", () => {
         const mira = createMira();
         mira.inventory.food = 19;
 
-        const result = sellFoodToTown(mira, createSystem(), {
-            type: "SELL_TO_SYSTEM",
+        const result = sellFoodToTown(mira, createTown(), {
+            type: "SELL_TO_TOWN",
             agentId: "agent-mira",
             quantity: 40,
         });
@@ -110,25 +110,25 @@ describe("system sale", () => {
 
     it("never creates or destroys cash or food", () => {
         const mira = createMira();
-        const system = createSystem();
+        const town = createTown();
 
-        sellFoodToTown(mira, system, {
-            type: "SELL_TO_SYSTEM",
+        sellFoodToTown(mira, town, {
+            type: "SELL_TO_TOWN",
             agentId: "agent-mira",
             quantity: 20,
         });
 
-        expect(mira.cash + system.cash).toBe(1_100);
-        expect(mira.inventory.food + system.food).toBe(510);
+        expect(mira.cash + town.cash).toBe(1_100);
+        expect(mira.inventory.food + town.food).toBe(510);
     });
 
     it("refuses to buy from an agent with 0 reputation, changing nothing", () => {
         const mira = createMira();
         mira.reputation = 0;
-        const system = createSystem();
+        const town = createTown();
 
-        const result = sellFoodToTown(mira, system, {
-            type: "SELL_TO_SYSTEM",
+        const result = sellFoodToTown(mira, town, {
+            type: "SELL_TO_TOWN",
             agentId: "agent-mira",
             quantity: 4,
         });
@@ -137,15 +137,15 @@ describe("system sale", () => {
         expect(result.message).toContain("0 reputation");
         expect(mira.cash).toBe(100);
         expect(mira.inventory.food).toBe(10);
-        expect(system).toEqual(createSystem());
+        expect(town).toEqual(createTown());
     });
 
     it("still buys from an agent with 1 reputation", () => {
         const mira = createMira();
         mira.reputation = 1;
 
-        const result = sellFoodToTown(mira, createSystem(), {
-            type: "SELL_TO_SYSTEM",
+        const result = sellFoodToTown(mira, createTown(), {
+            type: "SELL_TO_TOWN",
             agentId: "agent-mira",
             quantity: 4,
         });
@@ -153,42 +153,42 @@ describe("system sale", () => {
         expect(result.executed).toBe(true);
     });
 
-    it("fails without changes when the system cannot pay", () => {
+    it("fails without changes when the town cannot pay", () => {
         const mira = createMira();
-        const system = createSystem({ cash: 5 });
+        const town = createTown({ cash: 5 });
 
-        const result = sellFoodToTown(mira, system, {
-            type: "SELL_TO_SYSTEM",
+        const result = sellFoodToTown(mira, town, {
+            type: "SELL_TO_TOWN",
             agentId: "agent-mira",
             quantity: 4,
         });
 
         expect(result.executed).toBe(false);
         expect(mira).toEqual(createMira());
-        expect(system).toEqual(createSystem({ cash: 5 }));
+        expect(town).toEqual(createTown({ cash: 5 }));
     });
 
     it("fails without changes for a non-positive quantity", () => {
         const mira = createMira();
-        const system = createSystem();
+        const town = createTown();
 
-        const result = sellFoodToTown(mira, system, {
-            type: "SELL_TO_SYSTEM",
+        const result = sellFoodToTown(mira, town, {
+            type: "SELL_TO_TOWN",
             agentId: "agent-mira",
             quantity: -5,
         });
 
         expect(result.executed).toBe(false);
         expect(mira).toEqual(createMira());
-        expect(system).toEqual(createSystem());
+        expect(town).toEqual(createTown());
     });
 
-    it("fails without changes when the system price is invalid", () => {
+    it("fails without changes when the town price is invalid", () => {
         const mira = createMira();
-        const system = createSystem({ buysFoodAt: Number.NaN });
+        const town = createTown({ buysFoodAt: Number.NaN });
 
-        const result = sellFoodToTown(mira, system, {
-            type: "SELL_TO_SYSTEM",
+        const result = sellFoodToTown(mira, town, {
+            type: "SELL_TO_TOWN",
             agentId: "agent-mira",
             quantity: 2,
         });

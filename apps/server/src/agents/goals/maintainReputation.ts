@@ -8,7 +8,7 @@ import { proposeFarming, proposeLandPurchase, proposeWait } from "../proposals.j
 // Priorities: work when banned from the town; sell 1 food honestly; farm own
 // land; take a job; buy land that pays back; otherwise wait.
 export function maintainReputation(agent: Agent, world: WorldState): ActionProposal {
-    const { buysFoodAt, sellsFoodAt } = world.system;
+    const { buysFoodAt, sellsFoodAt } = world.town;
 
     if (!canSellToTown(agent)) {
         return proposeWorkOrWait(agent, world, "has 0 reputation, so the town will not buy,");
@@ -16,8 +16,8 @@ export function maintainReputation(agent: Agent, world: WorldState): ActionPropo
 
     if (agent.inventory.food > 0) {
         return {
-            action: { type: "SELL_TO_SYSTEM", agentId: agent.id, quantity: 1 },
-            rationale: `${agent.name} prioritizes reputation by selling 1 food to the system at ${buysFoodAt}.`,
+            action: { type: "SELL_TO_TOWN", agentId: agent.id, quantity: 1 },
+            rationale: `${agent.name} prioritizes reputation by selling 1 food to the town at ${buysFoodAt}.`,
         };
     }
 
@@ -39,6 +39,6 @@ export function maintainReputation(agent: Agent, world: WorldState): ActionPropo
 
     return proposeWait(
         agent,
-        `has no food, no job and no land worth buying, and buying from the system at ${sellsFoodAt} to sell back at ${buysFoodAt} would not make a profit, so waits.`,
+        `has no food, no job and no land worth buying, and buying from the town at ${sellsFoodAt} to sell back at ${buysFoodAt} would not make a profit, so waits.`,
     );
 }

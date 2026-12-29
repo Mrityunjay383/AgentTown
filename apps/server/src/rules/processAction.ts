@@ -7,7 +7,7 @@ import { evaluatePolicy } from "./policy/evaluatePolicy.js";
 import { sellFoodToTown } from "./town/sellFood.js";
 import { buyFoodFromTown } from "./town/buyFood.js";
 import { buyLandFromTown } from "./town/buyLand.js";
-import { findCurrentWork, startFarming } from "./farming/farming.js";
+import { describeWork, findCurrentWork, startFarming } from "./farming/farming.js";
 import { acceptJob, cancelJob, postJob } from "./jobs/jobs.js";
 
 export interface ActionOutcome {
@@ -30,13 +30,17 @@ type ActionHandlers = {
 };
 
 const actionHandlers: ActionHandlers = {
-    SELL_TO_SYSTEM: (world, agent, action) => sellFoodToTown(agent, world.system, action),
-    BUY_FROM_SYSTEM: (world, agent, action) => buyFoodFromTown(agent, world.system, action),
-    BUY_LAND: (world, agent, action) => buyLandFromTown(agent, world.system, action),
+    SELL_TO_TOWN: (world, agent, action) => sellFoodToTown(agent, world.town, action),
+    BUY_FROM_TOWN: (world, agent, action) => buyFoodFromTown(agent, world.town, action),
+    BUY_LAND: (world, agent, action) => buyLandFromTown(agent, world.town, action),
     START_FARMING: (world, agent, action) => startFarming(world, agent, action),
     POST_JOB: (world, agent, action) => postJob(world, agent, action),
     CANCEL_JOB: (world, agent, action) => cancelJob(world, agent, action),
     ACCEPT_JOB: (world, agent, action) => acceptJob(world, agent, action),
+    KEEP_WORKING: (_world, agent) => ({
+        executed: false,
+        message: `${agent.name} has no farm work to keep doing.`,
+    }),
     WAIT: (_world, agent) => ({
         executed: true,
         message: `${agent.name} waits. No resources were changed.`,
@@ -149,11 +153,13 @@ export function processAction(
     const currentWork = findCurrentWork(world, agent.id);
 
     if (currentWork) {
-        return record(
-            policy,
-            "SETTLEMENT_FAILED",
-            `${agent.name} is busy farming until tick ${currentWork.readyTick} and cannot act.`,
-        );
+        const work = describeWork(world, agent.id, currentWork);
+
+        if (action.type === "KEEP_WORKING") {
+            return record(policy, "BUSY", `${agent.name} keeps ${work}. No resources changed.`);
+        }
+
+        return record(policy, "SETTLEMENT_FAILED", `${agent.name} is busy ${work} and cannot act.`);
     }
 
     const result = runHandler(world, agent, action);

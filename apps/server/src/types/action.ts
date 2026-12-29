@@ -1,11 +1,11 @@
-export interface SellToSystemAction {
-    type: "SELL_TO_SYSTEM";
+export interface SellToTownAction {
+    type: "SELL_TO_TOWN";
     agentId: string;
     quantity: number;
 }
 
-export interface BuyFromSystemAction {
-    type: "BUY_FROM_SYSTEM";
+export interface BuyFromTownAction {
+    type: "BUY_FROM_TOWN";
     agentId: string;
     quantity: number;
 }
@@ -41,19 +41,25 @@ export interface AcceptJobAction {
     jobId: string;
 }
 
+export interface KeepWorkingAction {
+    type: "KEEP_WORKING";
+    agentId: string;
+}
+
 export interface WaitAction {
     type: "WAIT";
     agentId: string;
 }
 
 export type AgentAction =
-    | SellToSystemAction
-    | BuyFromSystemAction
+    | SellToTownAction
+    | BuyFromTownAction
     | BuyLandAction
     | StartFarmingAction
     | PostJobAction
     | CancelJobAction
     | AcceptJobAction
+    | KeepWorkingAction
     | WaitAction;
 
 export interface ActionProposal {

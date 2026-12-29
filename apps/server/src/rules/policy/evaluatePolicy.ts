@@ -34,7 +34,7 @@ export function evaluatePolicy(
         });
     }
 
-    if (action.type === "SELL_TO_SYSTEM") {
+    if (action.type === "SELL_TO_TOWN") {
         const invalidQuantity = !Number.isInteger(action.quantity) || action.quantity <= 0;
 
         const quantityCheck = checkRule("QUANTITY_IS_VALID", invalidQuantity, random);

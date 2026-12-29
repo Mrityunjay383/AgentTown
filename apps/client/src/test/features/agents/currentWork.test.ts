@@ -35,7 +35,7 @@ function world(productions: Production[]): WorldState {
     return {
         tick: 2,
         agents: [agent("agent-cora", "Cora"), agent("agent-bram", "Bram")],
-        system: { cash: 0, food: 0, land: 0, buysFoodAt: 3, sellsFoodAt: 3, sellsLandAt: 250 },
+        town: { cash: 0, food: 0, land: 0, buysFoodAt: 3, sellsFoodAt: 3, sellsLandAt: 250 },
         productions,
         jobs: [],
     };

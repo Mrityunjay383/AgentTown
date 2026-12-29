@@ -10,7 +10,7 @@ describe("decision history", () => {
         simulation.advanceTick([
             {
                 action: {
-                    type: "SELL_TO_SYSTEM",
+                    type: "SELL_TO_TOWN",
                     agentId: "agent-mira",
                     quantity: 2,
                 },
@@ -30,7 +30,7 @@ describe("decision history", () => {
         simulation.advanceTick([
             {
                 action: {
-                    type: "SELL_TO_SYSTEM",
+                    type: "SELL_TO_TOWN",
                     agentId: "agent-mira",
                     quantity: 2,
                 },

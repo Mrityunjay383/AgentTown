@@ -7,7 +7,7 @@ describe("TownKpis", () => {
     it("shows the change in town reserves since the last tick", () => {
         const previousWorld = makeWorld();
         const world = makeWorld({
-            system: { ...previousWorld.system, cash: 9940, food: 520 },
+            town: { ...previousWorld.town, cash: 9940, food: 520 },
         });
 
         render(<TownKpis world={world} previousWorld={previousWorld} />);

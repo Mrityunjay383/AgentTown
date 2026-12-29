@@ -12,7 +12,7 @@ const RESTOCK_QUANTITY = 10;
 // Priorities: work when banned from the town; hire out own land (to stay free
 // to trade); buy land that pays back; oversell food; restock to oversell again.
 export function maximizeProfit(agent: Agent, world: WorldState): ActionProposal {
-    const { buysFoodAt, sellsFoodAt } = world.system;
+    const { buysFoodAt, sellsFoodAt } = world.town;
 
     if (!canSellToTown(agent)) {
         return proposeWorkOrWait(agent, world, "has 0 reputation, so the town will not buy,");
@@ -38,21 +38,21 @@ export function maximizeProfit(agent: Agent, world: WorldState): ActionProposal 
     if (agent.inventory.food > 0) {
         return {
             action: {
-                type: "SELL_TO_SYSTEM",
+                type: "SELL_TO_TOWN",
                 agentId: agent.id,
                 quantity: agent.inventory.food * 2,
             },
-            rationale: `${agent.name} attempts to maximize profit by selling double the food in inventory to the system at ${buysFoodAt} each.`,
+            rationale: `${agent.name} attempts to maximize profit by selling double the food in inventory to the town at ${buysFoodAt} each.`,
         };
     }
 
     const affordable = Math.floor(availableCash(agent) / sellsFoodAt);
-    const quantity = Math.min(RESTOCK_QUANTITY, affordable, world.system.food);
+    const quantity = Math.min(RESTOCK_QUANTITY, affordable, world.town.food);
 
     if (quantity > 0) {
         return {
-            action: { type: "BUY_FROM_SYSTEM", agentId: agent.id, quantity },
-            rationale: `${agent.name} has no food left and buys ${quantity} from the system at ${sellsFoodAt} each to keep selling.`,
+            action: { type: "BUY_FROM_TOWN", agentId: agent.id, quantity },
+            rationale: `${agent.name} has no food left and buys ${quantity} from the town at ${sellsFoodAt} each to keep selling.`,
         };
     }
 

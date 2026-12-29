@@ -22,6 +22,11 @@ export const decisionStatusStyles: Record<DecisionStatus, StatusStyle> = {
         badge: "border-red-500/20 bg-red-500/10 text-red-400",
         explanation: "The action could not be settled successfully.",
     },
+    BUSY: {
+        label: "Busy",
+        badge: "border-slate-500/20 bg-slate-500/10 text-slate-400",
+        explanation: "The agent was busy with farm work and took no other action.",
+    },
 };
 
 export const decisionStatuses = Object.keys(decisionStatusStyles) as DecisionStatus[];

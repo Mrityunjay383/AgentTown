@@ -21,8 +21,8 @@ describe("farm economics", () => {
 
     it("values food at the town's buy price for sellers and its sell price for keepers", () => {
         const world = createInitialWorld();
-        world.system.buysFoodAt = 2;
-        world.system.sellsFoodAt = 4;
+        world.town.buysFoodAt = 2;
+        world.town.sellsFoodAt = 4;
 
         expect(farmProfitPerUnit(world, "SALE")).toBe(30);
         expect(farmProfitPerUnit(world, "REPLACEMENT")).toBe(70);
@@ -30,7 +30,7 @@ describe("farm economics", () => {
 
     it("stops land being worth buying when it takes too many harvests to pay back", () => {
         const world = createInitialWorld();
-        world.system.sellsLandAt = 300;
+        world.town.sellsLandAt = 300;
 
         expect(landPaybackHarvests(world, "SALE")).toBe(6);
         expect(landIsWorthBuying(world, "SALE")).toBe(false);
@@ -38,14 +38,14 @@ describe("farm economics", () => {
 
     it("does not buy land the town has run out of", () => {
         const world = createInitialWorld();
-        world.system.land = 0;
+        world.town.land = 0;
 
         expect(landIsWorthBuying(world, "SALE")).toBe(false);
     });
 
     it("offers no wage and never pays back when farming loses money", () => {
         const world = createInitialWorld();
-        world.system.buysFoodAt = 0.5;
+        world.town.buysFoodAt = 0.5;
 
         expect(farmProfitPerUnit(world, "SALE")).toBe(0);
         expect(wagePerUnit(world, "SALE")).toBe(0);
@@ -55,7 +55,7 @@ describe("farm economics", () => {
 
     it("raises the wage when food is worth more", () => {
         const world = createInitialWorld();
-        world.system.buysFoodAt = 5;
+        world.town.buysFoodAt = 5;
 
         expect(wagePerUnit(world, "SALE")).toBe(Math.floor(90 * 0.3));
     });

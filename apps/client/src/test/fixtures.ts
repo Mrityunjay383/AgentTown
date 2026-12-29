@@ -51,7 +51,7 @@ export function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     return {
         tick: 2,
         agents: [makeAgent(), makeAgent({ id: "agent-bram", name: "Bram", land: 0 })],
-        system: {
+        town: {
             cash: 10000,
             food: 500,
             land: 100,
@@ -73,7 +73,7 @@ export function makeDecision(overrides: Partial<DecisionRecord> = {}): DecisionR
         agentName: "Mira",
         goal: "MAXIMIZE_PROFIT",
         rationale: "Mira tries to oversell.",
-        action: { type: "SELL_TO_SYSTEM", agentId: "agent-mira", quantity: 20 },
+        action: { type: "SELL_TO_TOWN", agentId: "agent-mira", quantity: 20 },
         policy: {
             accepted: true,
             violations: [],

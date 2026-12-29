@@ -71,4 +71,29 @@ describe("DecisionFeed", () => {
 
         expect(onFiltersChange).toHaveBeenCalledWith({ agentId: null, status: "REJECTED" });
     });
+
+    it("shows a busy agent's row with a Busy badge", () => {
+        render(
+            <DecisionFeed
+                history={[
+                    makeDecision({
+                        id: "d3",
+                        tick: 3,
+                        status: "BUSY",
+                        action: { type: "KEEP_WORKING", agentId: "agent-mira" },
+                    }),
+                ]}
+                agents={agents}
+                filters={{ agentId: null, status: null }}
+                onFiltersChange={vi.fn()}
+                selectedId={null}
+                onSelect={vi.fn()}
+                isLoading={false}
+                error={null}
+            />,
+        );
+
+        expect(screen.getByText("Keep working")).toBeInTheDocument();
+        expect(screen.getAllByText("Busy").length).toBeGreaterThan(0);
+    });
 });

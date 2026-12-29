@@ -38,7 +38,7 @@ export function proposeLandPurchase(
     world: WorldState,
     valuation: FoodValuation,
 ): ActionProposal {
-    const price = world.system.sellsLandAt;
+    const price = world.town.sellsLandAt;
     const profit = farmProfitPerUnit(world, valuation);
     const harvests = landPaybackHarvests(world, valuation);
 

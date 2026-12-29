@@ -1,11 +1,12 @@
 export type AgentAction =
-    | { type: "SELL_TO_SYSTEM"; agentId: string; quantity: number }
-    | { type: "BUY_FROM_SYSTEM"; agentId: string; quantity: number }
+    | { type: "SELL_TO_TOWN"; agentId: string; quantity: number }
+    | { type: "BUY_FROM_TOWN"; agentId: string; quantity: number }
     | { type: "BUY_LAND"; agentId: string; units: number }
     | { type: "START_FARMING"; agentId: string; units: number }
     | { type: "POST_JOB"; agentId: string; units: number; payment: number }
     | { type: "CANCEL_JOB"; agentId: string; jobId: string }
     | { type: "ACCEPT_JOB"; agentId: string; jobId: string }
+    | { type: "KEEP_WORKING"; agentId: string }
     | { type: "WAIT"; agentId: string };
 
 export type PolicyCheck = {
@@ -26,7 +27,7 @@ export type PolicyResult = {
     checks: PolicyCheck[];
 };
 
-export type DecisionStatus = "REJECTED" | "EXECUTED" | "SETTLEMENT_FAILED";
+export type DecisionStatus = "REJECTED" | "EXECUTED" | "SETTLEMENT_FAILED" | "BUSY";
 
 export interface DecisionRecord {
     id: string;

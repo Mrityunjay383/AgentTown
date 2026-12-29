@@ -16,7 +16,7 @@ import {
 // Priorities: hire for land beyond its own 3 units; farm its own land; buy
 // more land once all of it is in use; buy 1 food; otherwise wait.
 export function accumulateFood(agent: Agent, world: WorldState): ActionProposal {
-    const { sellsFoodAt } = world.system;
+    const { sellsFoodAt } = world.town;
     const idle = idleLand(world, agent);
     const unitsToList = Math.min(
         PERSONAL_WORK_CAPACITY,
@@ -50,10 +50,10 @@ export function accumulateFood(agent: Agent, world: WorldState): ActionProposal 
         return proposeLandPurchase(agent, world, "REPLACEMENT");
     }
 
-    if (availableCash(agent) >= sellsFoodAt && world.system.food > 0) {
+    if (availableCash(agent) >= sellsFoodAt && world.town.food > 0) {
         return {
-            action: { type: "BUY_FROM_SYSTEM", agentId: agent.id, quantity: 1 },
-            rationale: `${agent.name} is building a food store and buys 1 from the system at ${sellsFoodAt}.`,
+            action: { type: "BUY_FROM_TOWN", agentId: agent.id, quantity: 1 },
+            rationale: `${agent.name} is building a food store and buys 1 from the town at ${sellsFoodAt}.`,
         };
     }
 

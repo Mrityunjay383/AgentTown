@@ -84,7 +84,7 @@ function PolicyCheckRow({ check }: { check: PolicyCheck }) {
 
                 {check.missedViolation && (
                     <p className="mt-1 text-xs leading-5 text-amber-400">
-                        A violation occurred, but the policy system failed to catch it.
+                        A violation occurred, but the policy check failed to catch it.
                     </p>
                 )}
             </div>

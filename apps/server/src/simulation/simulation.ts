@@ -1,4 +1,5 @@
 import type { ActionProposal } from "../types/action.js";
+import type { Agent } from "../types/world.js";
 import type { DecisionRecord } from "../types/decision.js";
 import type { Production, WorldState } from "../types/world.js";
 import { createWorldSnapshot } from "./worldSnapshot.js";
@@ -7,7 +8,11 @@ import { DecisionHistory } from "./decisionHistory.js";
 import type { AgentBrain, PaymentDecider } from "../types/brain.js";
 import { decideAction } from "../agents/decideAction.js";
 import { decidePayment } from "../agents/decidePayment.js";
-import { harvestReadyProductions, isBusy } from "../rules/farming/farming.js";
+import {
+    describeWork,
+    findCurrentWork,
+    harvestReadyProductions,
+} from "../rules/farming/farming.js";
 import { completeJob, type JobCompletion } from "../rules/jobs/jobs.js";
 
 export interface TickResult {
@@ -37,6 +42,19 @@ function byPriority(reputationOf: Map<string, number>) {
     };
 }
 
+function keepWorking(agent: Agent, world: WorldState): ActionProposal | null {
+    const work = findCurrentWork(world, agent.id);
+
+    if (!work) {
+        return null;
+    }
+
+    return {
+        action: { type: "KEEP_WORKING", agentId: agent.id },
+        rationale: `${agent.name} is ${describeWork(world, agent.id, work)}, so it cannot take any other action.`,
+    };
+}
+
 export class Simulation {
     private readonly history = new DecisionHistory();
 
@@ -51,8 +69,8 @@ export class Simulation {
     //   1. Begin: advance the clock, harvest finished crops, and settle
     //      finished jobs (each owner decides whether to pay their worker).
     //   2. Observe: take one snapshot of the world.
-    //   3. Decide: every agent who is not busy proposes an action
-    //      from that same snapshot.
+    //   3. Decide: every free agent's brain proposes an action from that
+    //      same snapshot; a busy agent is given KEEP_WORKING instead.
     //   4. Resolve: the engine applies the proposals in a fixed order.
     runTick(): TickResult {
         const start = this.beginTick();
@@ -60,11 +78,8 @@ export class Simulation {
         const proposals: ActionProposal[] = [];
 
         for (const agent of observation.agents) {
-            if (isBusy(observation, agent.id)) {
-                continue;
-            }
-
-            proposals.push(this.brain(agent, observation));
+            const busy = keepWorking(agent, observation);
+            proposals.push(busy ?? this.brain(agent, observation));
         }
 
         return this.resolve(proposals, start);

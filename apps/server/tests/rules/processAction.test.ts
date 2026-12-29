@@ -25,7 +25,7 @@ function createWorld(): WorldState {
     return {
         tick: 0,
         agents: [mira],
-        system: {
+        town: {
             cash: 10_000,
             food: 500,
             land: 100,
@@ -72,7 +72,7 @@ describe("action processor", () => {
         });
 
         const result = processAction(world, {
-            type: "SELL_TO_SYSTEM",
+            type: "SELL_TO_TOWN",
             agentId: "agent-mira",
             quantity: 20,
         });
@@ -118,5 +118,21 @@ describe("action processor", () => {
         expect(outcome.record.foodAfter).toBe(10);
         expect(outcome.record.reputationBefore).toBe(50);
         expect(outcome.record.reputationAfter).toBe(50);
+    });
+
+    it("fails KEEP_WORKING when the agent has no farm work", () => {
+        const world = createInitialWorld();
+
+        mockedEvaluatePolicy.mockReturnValue({ accepted: true, violations: [], checks: [] });
+
+        const outcome = processAction(
+            world,
+            { type: "KEEP_WORKING", agentId: "agent-mira" },
+            () => 0.99,
+            "Mira keeps working.",
+        );
+
+        expect(outcome.record.status).toBe("SETTLEMENT_FAILED");
+        expect(outcome.record.outcomeMessage).toBe("Mira has no farm work to keep doing.");
     });
 });

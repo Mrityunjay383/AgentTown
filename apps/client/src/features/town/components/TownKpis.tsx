@@ -14,28 +14,28 @@ type Kpi = {
 };
 
 export function TownKpis({ world, previousWorld }: TownKpisProps) {
-    const { system } = world;
-    const previous = previousWorld?.system;
+    const { town } = world;
+    const previous = previousWorld?.town;
     const busyAgents = world.agents.filter((agent) => findCurrentWork(world, agent.id)).length;
 
     const kpis: Kpi[] = [
         {
             label: "Town cash",
-            value: system.cash.toLocaleString(),
-            change: changeFrom(system.cash, previous?.cash),
+            value: town.cash.toLocaleString(),
+            change: changeFrom(town.cash, previous?.cash),
         },
         {
             label: "Town food",
-            value: system.food.toLocaleString(),
-            change: changeFrom(system.food, previous?.food),
+            value: town.food.toLocaleString(),
+            change: changeFrom(town.food, previous?.food),
         },
         {
             label: "Land left",
-            value: system.land.toLocaleString(),
-            change: changeFrom(system.land, previous?.land),
+            value: town.land.toLocaleString(),
+            change: changeFrom(town.land, previous?.land),
         },
-        { label: "Food buy / sell", value: `${system.buysFoodAt} / ${system.sellsFoodAt}` },
-        { label: "Land price", value: system.sellsLandAt.toLocaleString() },
+        { label: "Food buy / sell", value: `${town.buysFoodAt} / ${town.sellsFoodAt}` },
+        { label: "Land price", value: town.sellsLandAt.toLocaleString() },
         { label: "Agents busy", value: `${busyAgents} / ${world.agents.length}` },
     ];
 

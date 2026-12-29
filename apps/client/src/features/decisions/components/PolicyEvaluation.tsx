@@ -36,9 +36,9 @@ export function PolicyEvaluation({ policy }: PolicyEvaluationProps) {
                     {policy.violations.map((violation, index) => (
                         <div
                             key={`${violation.code}-${index}`}
-                            className="rounded-lg border border-red-900/70 bg-red-950/30 p-3"
+                            className="rounded-md border border-red-500/20 bg-red-500/5 px-3 py-2"
                         >
-                            <p className="text-sm font-semibold text-red-400">
+                            <p className="text-sm font-medium text-red-400">
                                 {humanize(violation.code)}
                             </p>
                             <p className="mt-1 text-sm leading-5 text-slate-300">
@@ -61,23 +61,26 @@ export function PolicyEvaluation({ policy }: PolicyEvaluationProps) {
 function checkVerdict(check: PolicyCheck): { label: string; style: string } {
     if (check.missedViolation) {
         return {
-            label: "VIOLATION MISSED",
-            style: "border-amber-800 bg-amber-950/50 text-amber-400",
+            label: "Violation missed",
+            style: "border-amber-500/20 bg-amber-500/10 text-amber-400",
         };
     }
     if (check.passed) {
-        return { label: "PASSED", style: "border-emerald-800 bg-emerald-950/40 text-emerald-400" };
+        return {
+            label: "Passed",
+            style: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
+        };
     }
-    return { label: "VIOLATION DETECTED", style: "border-red-800 bg-red-950/40 text-red-400" };
+    return { label: "Violation caught", style: "border-red-500/20 bg-red-500/10 text-red-400" };
 }
 
 function PolicyCheckRow({ check }: { check: PolicyCheck }) {
     const verdict = checkVerdict(check);
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-800 px-3 py-2">
             <div className="min-w-0">
-                <p className="text-sm font-medium text-slate-200">{humanize(check.rule)}</p>
+                <p className="text-sm text-slate-300">{humanize(check.rule)}</p>
 
                 {check.missedViolation && (
                     <p className="mt-1 text-xs leading-5 text-amber-400">
@@ -87,7 +90,7 @@ function PolicyCheckRow({ check }: { check: PolicyCheck }) {
             </div>
 
             <span
-                className={`shrink-0 rounded-md border px-2 py-1 text-[10px] font-semibold tracking-wide ${verdict.style}`}
+                className={`shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-medium ${verdict.style}`}
             >
                 {verdict.label}
             </span>

@@ -1,10 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { getWorld, tickWorld } from "../../../api/world.api";
 import type { WorldState } from "../../../types/world";
-import type { DecisionRecord } from "../../../types/decision.ts";
+import type { DecisionRecord } from "../../../types/decision";
+
+type WorldSnapshots = {
+    world: WorldState | null;
+    previousWorld: WorldState | null;
+};
+
+function errorMessage(err: unknown, fallback: string): string {
+    return err instanceof Error ? err.message : fallback;
+}
 
 export function useWorld() {
-    const [world, setWorld] = useState<WorldState | null>(null);
+    const [snapshots, setSnapshots] = useState<WorldSnapshots>({
+        world: null,
+        previousWorld: null,
+    });
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -13,10 +25,10 @@ export function useWorld() {
         setError(null);
 
         try {
-            const data = await getWorld();
-            setWorld(data);
+            const world = await getWorld();
+            setSnapshots({ world, previousWorld: null });
         } catch (err: unknown) {
-            setError(err instanceof Error ? err.message : "Unable to load world");
+            setError(errorMessage(err, "Unable to load world"));
         } finally {
             setIsLoading(false);
         }
@@ -28,10 +40,10 @@ export function useWorld() {
 
         try {
             const result = await tickWorld();
-            setWorld(result.world);
+            setSnapshots((current) => ({ world: result.world, previousWorld: current.world }));
             return result.decisions;
         } catch (err: unknown) {
-            setError(err instanceof Error ? err.message : "Unable to advance simulation");
+            setError(errorMessage(err, "Unable to advance simulation"));
             return [];
         } finally {
             setIsLoading(false);
@@ -42,5 +54,12 @@ export function useWorld() {
         void refreshWorld();
     }, [refreshWorld]);
 
-    return { world, error, isLoading, refreshWorld, advanceTick };
+    return {
+        world: snapshots.world,
+        previousWorld: snapshots.previousWorld,
+        error,
+        isLoading,
+        refreshWorld,
+        advanceTick,
+    };
 }

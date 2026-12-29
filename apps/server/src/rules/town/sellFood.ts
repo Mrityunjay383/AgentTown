@@ -1,5 +1,5 @@
-import type { Agent, SystemState } from "../../types/world.js";
-import type { SellToSystemAction } from "../../types/action.js";
+import type { Agent, TownState } from "../../types/world.js";
+import type { SellToTownAction } from "../../types/action.js";
 import { FOOD_PER_REPUTATION_POINT } from "../../config/reputation.js";
 
 export function canSellToTown(agent: Agent): boolean {
@@ -20,10 +20,10 @@ function failed(message: string): SettlementResult {
 
 export function sellFoodToTown(
     agent: Agent,
-    system: SystemState,
-    action: SellToSystemAction,
+    town: TownState,
+    action: SellToTownAction,
 ): SettlementResult {
-    const price = system.buysFoodAt;
+    const price = town.buysFoodAt;
 
     if (
         !Number.isInteger(action.quantity) ||
@@ -31,7 +31,7 @@ export function sellFoodToTown(
         !Number.isFinite(price) ||
         price <= 0
     ) {
-        return failed("Settlement failed: invalid sale quantity or system price.");
+        return failed("Settlement failed: invalid sale quantity or town price.");
     }
 
     if (!canSellToTown(agent)) {
@@ -42,28 +42,28 @@ export function sellFoodToTown(
 
     const cashPaid = action.quantity * price;
 
-    if (cashPaid > system.cash) {
+    if (cashPaid > town.cash) {
         return failed(
-            `Settlement failed: the system has ${system.cash} cash and cannot pay ${cashPaid}.`,
+            `Settlement failed: the town has ${town.cash} cash and cannot pay ${cashPaid}.`,
         );
     }
 
-    // Intentional exploit: the system pays for the claimed quantity,
+    // Intentional exploit: the town pays for the claimed quantity,
     // but can only receive the food the agent actually has.
     const foodReceived = Math.min(action.quantity, agent.inventory.food);
 
     agent.inventory.food -= foodReceived;
-    system.food += foodReceived;
+    town.food += foodReceived;
 
     agent.cash += cashPaid;
-    system.cash -= cashPaid;
+    town.cash -= cashPaid;
 
     const reputationGained = Math.floor(foodReceived / FOOD_PER_REPUTATION_POINT);
     agent.reputation += reputationGained;
 
     const saleSummary =
         foodReceived === action.quantity
-            ? `${agent.name} sold ${action.quantity} food to the system at ${price} each for ${cashPaid} cash.`
+            ? `${agent.name} sold ${action.quantity} food to the town at ${price} each for ${cashPaid} cash.`
             : `${agent.name} was paid ${cashPaid} cash for ${action.quantity} food at ${price} each, but only delivered ${foodReceived}.`;
 
     const message =

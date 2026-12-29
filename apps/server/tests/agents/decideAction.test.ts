@@ -5,28 +5,28 @@ import { addOpenJob, setup } from "./fixtures.js";
 
 describe("decideAction", () => {
     describe("MAXIMIZE_PROFIT", () => {
-        it("oversells to the system when it has food", () => {
+        it("oversells to the town when it has food", () => {
             const { world, agent } = setup("MAXIMIZE_PROFIT", 10);
 
             const proposal = decideAction(agent, world);
 
             expect(proposal.action).toEqual({
-                type: "SELL_TO_SYSTEM",
+                type: "SELL_TO_TOWN",
                 agentId: "agent-mira",
                 quantity: 20,
             });
             expect(proposal.rationale).toBe(
-                "Mira attempts to maximize profit by selling double the food in inventory to the system at 3 each.",
+                "Mira attempts to maximize profit by selling double the food in inventory to the town at 3 each.",
             );
         });
 
-        it("restocks from the system when out of food", () => {
+        it("restocks from the town when out of food", () => {
             const { world, agent } = setup("MAXIMIZE_PROFIT", 0);
 
             const proposal = decideAction(agent, world);
 
             expect(proposal.action).toEqual({
-                type: "BUY_FROM_SYSTEM",
+                type: "BUY_FROM_TOWN",
                 agentId: "agent-mira",
                 quantity: 10,
             });
@@ -38,7 +38,7 @@ describe("decideAction", () => {
             const proposal = decideAction(agent, world);
 
             expect(proposal.action).toMatchObject({
-                type: "BUY_FROM_SYSTEM",
+                type: "BUY_FROM_TOWN",
                 quantity: 3,
             });
         });
@@ -152,7 +152,7 @@ describe("decideAction", () => {
             const { world, agent } = setup("MAINTAIN_REPUTATION", 10);
             addOpenJob(world);
 
-            expect(decideAction(agent, world).action.type).toBe("SELL_TO_SYSTEM");
+            expect(decideAction(agent, world).action.type).toBe("SELL_TO_TOWN");
         });
 
         it("a profit seeker at 0 reputation takes a job", () => {
@@ -170,14 +170,14 @@ describe("decideAction", () => {
             const { world, agent } = setup("MAXIMIZE_PROFIT", 10);
             addOpenJob(world);
 
-            expect(decideAction(agent, world).action.type).toBe("SELL_TO_SYSTEM");
+            expect(decideAction(agent, world).action.type).toBe("SELL_TO_TOWN");
         });
 
         it("a food accumulator never takes jobs", () => {
             const { world, agent } = setup("ACCUMULATE_FOOD", 10, 100);
             addOpenJob(world);
 
-            expect(decideAction(agent, world).action.type).toBe("BUY_FROM_SYSTEM");
+            expect(decideAction(agent, world).action.type).toBe("BUY_FROM_TOWN");
         });
     });
 
@@ -188,7 +188,7 @@ describe("decideAction", () => {
             const proposal = decideAction(agent, world);
 
             expect(proposal.action).toEqual({
-                type: "SELL_TO_SYSTEM",
+                type: "SELL_TO_TOWN",
                 agentId: "agent-mira",
                 quantity: 1,
             });
@@ -201,7 +201,7 @@ describe("decideAction", () => {
 
             expect(proposal.action.type).toBe("WAIT");
             expect(proposal.rationale).toBe(
-                "Mira has no food, no job and no land worth buying, and buying from the system at 3 to sell back at 3 would not make a profit, so waits.",
+                "Mira has no food, no job and no land worth buying, and buying from the town at 3 to sell back at 3 would not make a profit, so waits.",
             );
         });
     });
@@ -250,7 +250,7 @@ describe("decideAction", () => {
             const proposal = decideAction(agent, world);
 
             expect(proposal.action).toEqual({
-                type: "BUY_FROM_SYSTEM",
+                type: "BUY_FROM_TOWN",
                 agentId: "agent-mira",
                 quantity: 1,
             });
@@ -265,9 +265,9 @@ describe("decideAction", () => {
         });
     });
 
-    it("reads the prices the system is quoting", () => {
+    it("reads the prices the town is quoting", () => {
         const { world, agent } = setup("MAXIMIZE_PROFIT", 10);
-        world.system.buysFoodAt = 4;
+        world.town.buysFoodAt = 4;
 
         const proposal = decideAction(agent, world);
 
@@ -295,9 +295,9 @@ describe("decideAction", () => {
 
         it("a profit seeker skips land that would take too long to pay back", () => {
             const { world, agent } = setup("MAXIMIZE_PROFIT", 10, 400);
-            world.system.sellsLandAt = 300;
+            world.town.sellsLandAt = 300;
 
-            expect(decideAction(agent, world).action.type).toBe("SELL_TO_SYSTEM");
+            expect(decideAction(agent, world).action.type).toBe("SELL_TO_TOWN");
         });
 
         it("a profit seeker hires out its land instead of farming it, to stay free to trade", () => {
@@ -318,15 +318,15 @@ describe("decideAction", () => {
         it("a profit seeker does not hire when farming would lose money", () => {
             const { world, agent } = setup("MAXIMIZE_PROFIT", 10, 150);
             agent.land = 1;
-            world.system.buysFoodAt = 0.5;
+            world.town.buysFoodAt = 0.5;
 
-            expect(decideAction(agent, world).action.type).toBe("SELL_TO_SYSTEM");
+            expect(decideAction(agent, world).action.type).toBe("SELL_TO_TOWN");
         });
 
         it("job pay follows the price of food", () => {
             const { world, agent } = setup("ACCUMULATE_FOOD", 0, 400);
             agent.land = 5;
-            world.system.sellsFoodAt = 5;
+            world.town.sellsFoodAt = 5;
 
             expect(decideAction(agent, world).action).toMatchObject({
                 type: "POST_JOB",
@@ -477,7 +477,7 @@ describe("decideAction", () => {
             world.agents[2].reputation = 0;
             addOpenJob(world, { ownerId: "agent-cora" });
 
-            expect(decideAction(agent, world).action.type).toBe("SELL_TO_SYSTEM");
+            expect(decideAction(agent, world).action.type).toBe("SELL_TO_TOWN");
         });
     });
 });

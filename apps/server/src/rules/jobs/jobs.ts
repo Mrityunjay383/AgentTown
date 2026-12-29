@@ -126,7 +126,7 @@ export function acceptJob(world: WorldState, worker: Agent, action: AcceptJobAct
     }
 
     owner.cash -= cost;
-    world.system.cash += cost;
+    world.town.cash += cost;
 
     const production = createProduction(world, {
         ownerId: owner.id,

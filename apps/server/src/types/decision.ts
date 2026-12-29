@@ -1,7 +1,7 @@
 import type { AgentAction } from "./action.js";
 import type { PolicyResult } from "./policy.js";
 
-export type DecisionStatus = "REJECTED" | "EXECUTED" | "SETTLEMENT_FAILED";
+export type DecisionStatus = "REJECTED" | "EXECUTED" | "SETTLEMENT_FAILED" | "BUSY";
 
 export interface DecisionRecord {
     id: string;

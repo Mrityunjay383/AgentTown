@@ -11,7 +11,7 @@ export type Agent = {
     land: number;
 };
 
-export type SystemState = {
+export type TownState = {
     cash: number;
     food: number;
     land: number;
@@ -51,7 +51,7 @@ export type Job = {
 export type WorldState = {
     tick: number;
     agents: Agent[];
-    system: SystemState;
+    town: TownState;
     productions: Production[];
     jobs: Job[];
 };

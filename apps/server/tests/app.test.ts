@@ -41,7 +41,7 @@ describe("GET /world", () => {
                     land: 5,
                 },
             ],
-            system: {
+            town: {
                 cash: 10_000,
                 food: 500,
                 land: 100,

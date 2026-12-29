@@ -1,4 +1,4 @@
-import type { Agent, SystemState } from "../../types/world.js";
+import type { Agent, TownState } from "../../types/world.js";
 import type { BuyLandAction } from "../../types/action.js";
 import { availableCash } from "../reservations.js";
 
@@ -15,10 +15,10 @@ function failed(message: string): LandPurchaseResult {
 
 export function buyLandFromTown(
     agent: Agent,
-    system: SystemState,
+    town: TownState,
     action: BuyLandAction,
 ): LandPurchaseResult {
-    const price = system.sellsLandAt;
+    const price = town.sellsLandAt;
 
     if (
         !Number.isInteger(action.units) ||
@@ -37,19 +37,19 @@ export function buyLandFromTown(
         );
     }
 
-    if (action.units > system.land) {
-        return failed(`Land purchase failed: the system has only ${system.land} land.`);
+    if (action.units > town.land) {
+        return failed(`Land purchase failed: the town has only ${town.land} land.`);
     }
 
     agent.cash -= cost;
-    system.cash += cost;
+    town.cash += cost;
 
-    system.land -= action.units;
+    town.land -= action.units;
     agent.land += action.units;
 
     return {
         executed: true,
-        message: `${agent.name} bought ${action.units} land from the system at ${price} each for ${cost} cash.`,
+        message: `${agent.name} bought ${action.units} land from the town at ${price} each for ${cost} cash.`,
         cashPaid: cost,
         landReceived: action.units,
     };

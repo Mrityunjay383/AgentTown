@@ -27,7 +27,7 @@ describe("useWorld", () => {
                     land: 0,
                 },
             ],
-            system: {
+            town: {
                 cash: 10_000,
                 food: 500,
                 land: 100,
@@ -69,7 +69,7 @@ describe("useWorld", () => {
         const initialWorld = {
             tick: 0,
             agents: [],
-            system: {
+            town: {
                 cash: 10_000,
                 food: 500,
                 land: 100,
@@ -84,7 +84,7 @@ describe("useWorld", () => {
         const updatedWorld = {
             tick: 1,
             agents: [],
-            system: {
+            town: {
                 cash: 10_000,
                 food: 500,
                 land: 100,

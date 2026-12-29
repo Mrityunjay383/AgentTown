@@ -9,7 +9,7 @@ describe("policy evaluator", () => {
         const result = evaluatePolicy(
             world,
             {
-                type: "SELL_TO_SYSTEM",
+                type: "SELL_TO_TOWN",
                 agentId: "agent-mira",
                 quantity: 20,
             },
@@ -37,7 +37,7 @@ describe("policy evaluator", () => {
         const result = evaluatePolicy(
             world,
             {
-                type: "SELL_TO_SYSTEM",
+                type: "SELL_TO_TOWN",
                 agentId: "agent-mira",
                 quantity: 20,
             },

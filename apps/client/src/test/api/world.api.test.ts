@@ -28,7 +28,7 @@ describe("getWorld", () => {
                     land: 0,
                 },
             ],
-            system: {
+            town: {
                 cash: 10_000,
                 food: 500,
                 land: 100,

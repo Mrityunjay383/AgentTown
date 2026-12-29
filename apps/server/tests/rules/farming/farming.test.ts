@@ -29,7 +29,7 @@ describe("farming", () => {
 
         expect(result.executed).toBe(true);
         expect(cora.cash).toBe(380);
-        expect(world.system.cash).toBe(10_020);
+        expect(world.town.cash).toBe(10_020);
         expect(world.productions).toEqual([
             {
                 id: "production-1",
@@ -96,7 +96,7 @@ describe("farming", () => {
 
         expect(result.executed).toBe(false);
         expect(cora.cash).toBe(25);
-        expect(world.system.cash).toBe(10_000);
+        expect(world.town.cash).toBe(10_000);
         expect(world.productions).toHaveLength(0);
     });
 

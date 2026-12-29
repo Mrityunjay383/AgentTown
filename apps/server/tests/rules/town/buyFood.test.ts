@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buyFoodFromTown } from "../../../src/rules/town/buyFood.js";
-import type { Agent, SystemState } from "../../../src/types/world.js";
+import type { Agent, TownState } from "../../../src/types/world.js";
 
 function createCora(overrides: Partial<Agent> = {}): Agent {
     return {
@@ -16,7 +16,7 @@ function createCora(overrides: Partial<Agent> = {}): Agent {
     };
 }
 
-function createSystem(overrides: Partial<SystemState> = {}): SystemState {
+function createTown(overrides: Partial<TownState> = {}): TownState {
     return {
         cash: 1_000,
         food: 500,
@@ -29,39 +29,39 @@ function createSystem(overrides: Partial<SystemState> = {}): SystemState {
 }
 
 function buy(quantity: number) {
-    return { type: "BUY_FROM_SYSTEM" as const, agentId: "agent-cora", quantity };
+    return { type: "BUY_FROM_TOWN" as const, agentId: "agent-cora", quantity };
 }
 
-describe("system purchase", () => {
-    it("moves cash to the system and food to the agent at the sell price", () => {
+describe("town purchase", () => {
+    it("moves cash to the town and food to the agent at the sell price", () => {
         const cora = createCora();
-        const system = createSystem();
+        const town = createTown();
 
-        const result = buyFoodFromTown(cora, system, buy(4));
+        const result = buyFoodFromTown(cora, town, buy(4));
 
         expect(result.executed).toBe(true);
         expect(result.cashPaid).toBe(12);
         expect(cora.cash).toBe(88);
         expect(cora.inventory.food).toBe(14);
-        expect(system.cash).toBe(1_012);
-        expect(system.food).toBe(496);
+        expect(town.cash).toBe(1_012);
+        expect(town.food).toBe(496);
     });
 
     it("never creates or destroys cash or food", () => {
         const cora = createCora();
-        const system = createSystem();
+        const town = createTown();
 
-        buyFoodFromTown(cora, system, buy(7));
+        buyFoodFromTown(cora, town, buy(7));
 
-        expect(cora.cash + system.cash).toBe(1_100);
-        expect(cora.inventory.food + system.food).toBe(510);
+        expect(cora.cash + town.cash).toBe(1_100);
+        expect(cora.inventory.food + town.food).toBe(510);
     });
 
     it("cannot spend reserved cash", () => {
         const cora = createCora({ cash: 100, reservedCash: 95 });
-        const system = createSystem();
+        const town = createTown();
 
-        const result = buyFoodFromTown(cora, system, buy(2));
+        const result = buyFoodFromTown(cora, town, buy(2));
 
         expect(result.executed).toBe(false);
         expect(result.message).toContain("has 5 available cash");
@@ -70,35 +70,35 @@ describe("system purchase", () => {
 
     it("fails without changes when the agent cannot afford it", () => {
         const cora = createCora({ cash: 5 });
-        const system = createSystem();
+        const town = createTown();
 
-        const result = buyFoodFromTown(cora, system, buy(2));
+        const result = buyFoodFromTown(cora, town, buy(2));
 
         expect(result.executed).toBe(false);
         expect(result.message).toContain("has 5 available cash");
         expect(cora).toEqual(createCora({ cash: 5 }));
-        expect(system).toEqual(createSystem());
+        expect(town).toEqual(createTown());
     });
 
-    it("fails without changes when the system has too little food", () => {
+    it("fails without changes when the town has too little food", () => {
         const cora = createCora();
-        const system = createSystem({ food: 1 });
+        const town = createTown({ food: 1 });
 
-        const result = buyFoodFromTown(cora, system, buy(2));
+        const result = buyFoodFromTown(cora, town, buy(2));
 
         expect(result.executed).toBe(false);
         expect(cora).toEqual(createCora());
-        expect(system).toEqual(createSystem({ food: 1 }));
+        expect(town).toEqual(createTown({ food: 1 }));
     });
 
     it("fails without changes for a non-positive quantity", () => {
         const cora = createCora();
-        const system = createSystem();
+        const town = createTown();
 
-        const result = buyFoodFromTown(cora, system, buy(0));
+        const result = buyFoodFromTown(cora, town, buy(0));
 
         expect(result.executed).toBe(false);
         expect(cora).toEqual(createCora());
-        expect(system).toEqual(createSystem());
+        expect(town).toEqual(createTown());
     });
 });

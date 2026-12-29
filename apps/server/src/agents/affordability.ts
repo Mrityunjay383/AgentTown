@@ -14,6 +14,6 @@ export function unitsAgentCanFarm(agent: Agent, world: WorldState): number {
 
 export function canBuyLand(agent: Agent, world: WorldState, valuation: FoodValuation): boolean {
     const canPayForLandAndAPlanting =
-        availableCash(agent) >= world.system.sellsLandAt + FARMING_COST_PER_UNIT;
+        availableCash(agent) >= world.town.sellsLandAt + FARMING_COST_PER_UNIT;
     return canPayForLandAndAPlanting && landIsWorthBuying(world, valuation);
 }

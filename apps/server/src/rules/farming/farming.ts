@@ -19,6 +19,15 @@ export function findCurrentWork(world: WorldState, agentId: string): Production 
     );
 }
 
+export function describeWork(world: WorldState, agentId: string, work: Production): string {
+    if (work.ownerId === agentId) {
+        return `farming ${work.units} land until tick ${work.readyTick}`;
+    }
+
+    const owner = world.agents.find((agent) => agent.id === work.ownerId);
+    return `working on ${owner?.name ?? "another agent"}'s farm until tick ${work.readyTick}`;
+}
+
 export function isBusy(world: WorldState, agentId: string): boolean {
     return findCurrentWork(world, agentId) !== undefined;
 }
@@ -69,7 +78,7 @@ export function startFarming(
     }
 
     agent.cash -= cost;
-    world.system.cash += cost;
+    world.town.cash += cost;
 
     const production = createProduction(world, {
         ownerId: agent.id,

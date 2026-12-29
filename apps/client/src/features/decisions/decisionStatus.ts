@@ -1,29 +1,32 @@
 import type { DecisionStatus } from "../../types/decision";
 
 type StatusStyle = {
+    label: string;
     badge: string;
-    accent: string;
-    hoverBorder: string;
     explanation: string;
 };
 
 export const decisionStatusStyles: Record<DecisionStatus, StatusStyle> = {
     EXECUTED: {
-        badge: "border-emerald-800/70 bg-emerald-950/50 text-emerald-400",
-        accent: "bg-emerald-500",
-        hoverBorder: "hover:border-emerald-800/80",
+        label: "Executed",
+        badge: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
         explanation: "The proposed action was executed.",
     },
     REJECTED: {
-        badge: "border-amber-800/70 bg-amber-950/50 text-amber-400",
-        accent: "bg-amber-500",
-        hoverBorder: "hover:border-amber-800/80",
+        label: "Rejected",
+        badge: "border-amber-500/20 bg-amber-500/10 text-amber-400",
         explanation: "The policy engine rejected the proposed action.",
     },
     SETTLEMENT_FAILED: {
-        badge: "border-red-800/70 bg-red-950/50 text-red-400",
-        accent: "bg-red-500",
-        hoverBorder: "hover:border-red-800/80",
+        label: "Failed",
+        badge: "border-red-500/20 bg-red-500/10 text-red-400",
         explanation: "The action could not be settled successfully.",
     },
+    BUSY: {
+        label: "Busy",
+        badge: "border-slate-500/20 bg-slate-500/10 text-slate-400",
+        explanation: "The agent was busy with farm work and took no other action.",
+    },
 };
+
+export const decisionStatuses = Object.keys(decisionStatusStyles) as DecisionStatus[];

@@ -1,5 +1,5 @@
-import type { Agent, SystemState } from "../../types/world.js";
-import type { BuyFromSystemAction } from "../../types/action.js";
+import type { Agent, TownState } from "../../types/world.js";
+import type { BuyFromTownAction } from "../../types/action.js";
 import type { SettlementResult } from "./sellFood.js";
 import { availableCash } from "../reservations.js";
 
@@ -9,10 +9,10 @@ function failed(message: string): SettlementResult {
 
 export function buyFoodFromTown(
     agent: Agent,
-    system: SystemState,
-    action: BuyFromSystemAction,
+    town: TownState,
+    action: BuyFromTownAction,
 ): SettlementResult {
-    const price = system.sellsFoodAt;
+    const price = town.sellsFoodAt;
 
     if (
         !Number.isInteger(action.quantity) ||
@@ -20,7 +20,7 @@ export function buyFoodFromTown(
         !Number.isFinite(price) ||
         price <= 0
     ) {
-        return failed("Purchase failed: invalid quantity or system price.");
+        return failed("Purchase failed: invalid quantity or town price.");
     }
 
     const cost = action.quantity * price;
@@ -31,19 +31,19 @@ export function buyFoodFromTown(
         );
     }
 
-    if (action.quantity > system.food) {
-        return failed(`Purchase failed: the system has only ${system.food} food.`);
+    if (action.quantity > town.food) {
+        return failed(`Purchase failed: the town has only ${town.food} food.`);
     }
 
     agent.cash -= cost;
-    system.cash += cost;
+    town.cash += cost;
 
-    system.food -= action.quantity;
+    town.food -= action.quantity;
     agent.inventory.food += action.quantity;
 
     return {
         executed: true,
-        message: `${agent.name} bought ${action.quantity} food from the system at ${price} each for ${cost} cash.`,
+        message: `${agent.name} bought ${action.quantity} food from the town at ${price} each for ${cost} cash.`,
         cashPaid: cost,
         foodReceived: action.quantity,
         reputationGained: 0,

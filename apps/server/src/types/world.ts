@@ -16,7 +16,7 @@ export interface Agent {
     land: number;
 }
 
-export interface SystemState {
+export interface TownState {
     cash: number;
     food: number;
     land: number;
@@ -60,7 +60,7 @@ export interface Job {
 export interface WorldState {
     tick: number;
     agents: Agent[];
-    system: SystemState;
+    town: TownState;
     productions: Production[];
     nextProductionId: number;
     jobs: Job[];

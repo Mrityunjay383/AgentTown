@@ -1,5 +1,6 @@
 export function humanize(code: string): string {
-    return code.replaceAll("_", " ");
+    const words = code.replaceAll("_", " ").toLowerCase();
+    return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function formatSigned(value: number): string {

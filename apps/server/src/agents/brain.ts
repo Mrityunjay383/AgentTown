@@ -1,14 +1,14 @@
 import type { ActionProposal } from "../types/action.js";
 import type { Agent, Job, WorldState } from "../types/world.js";
-import { idleLand } from "../engine/farming.js";
-import { availableCash } from "../engine/reservations.js";
-import { canSellToTown } from "../engine/systemSale.js";
-import { openJobs, UNPAID_WORK_PENALTY, type PaymentDecider } from "../engine/jobs.js";
+import { idleLand } from "../rules/farming/farming.js";
+import { availableCash } from "../rules/reservations.js";
+import { canSellToTown } from "../rules/town/systemSale.js";
+import { openJobs, UNPAID_WORK_PENALTY, type PaymentDecider } from "../rules/jobs/jobs.js";
 import {
     FARMING_COST_PER_UNIT,
     FOOD_PER_LAND_UNIT,
     PERSONAL_WORK_CAPACITY,
-} from "../engine/farmingConfig.js";
+} from "../config/farming.js";
 import {
     farmProfitPerUnit,
     hiringProfitPerUnit,

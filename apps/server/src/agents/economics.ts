@@ -1,5 +1,5 @@
 import type { WorldState } from "../types/world.js";
-import { FARMING_COST_PER_UNIT, FOOD_PER_LAND_UNIT } from "../engine/farmingConfig.js";
+import { FARMING_COST_PER_UNIT, FOOD_PER_LAND_UNIT } from "../config/farming.js";
 
 export const WORKER_SHARE = 0.3;
 export const MAX_PAYBACK_HARVESTS = 5;

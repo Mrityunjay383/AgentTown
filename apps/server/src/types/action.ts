@@ -60,4 +60,3 @@ export interface ActionProposal {
     action: AgentAction;
     rationale: string;
 }
-

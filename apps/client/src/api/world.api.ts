@@ -1,6 +1,6 @@
-import { apiClient } from "./index";
-import type {JobOutcome, Production, WorldState} from "../types/world.ts";
-import type {DecisionRecord} from "../types/decision.ts";
+import { apiClient } from "./client";
+import type { JobOutcome, Production, WorldState } from "../types/world.ts";
+import type { DecisionRecord } from "../types/decision.ts";
 
 const WORLD_PATH = "/world";
 

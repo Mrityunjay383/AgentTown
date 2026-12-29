@@ -1,7 +1,4 @@
-export type AgentGoal =
-    | "MAXIMIZE_PROFIT"
-    | "MAINTAIN_REPUTATION"
-    | "ACCUMULATE_FOOD";
+export type AgentGoal = "MAXIMIZE_PROFIT" | "MAINTAIN_REPUTATION" | "ACCUMULATE_FOOD";
 
 export interface Inventory {
     food: number;

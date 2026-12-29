@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import {getWorld, tickWorld} from "../../../api/world.api";
+import { getWorld, tickWorld } from "../../../api/world.api";
 import type { WorldState } from "../../../types/world";
-import type {DecisionRecord} from "../../../types/decision.ts";
+import type { DecisionRecord } from "../../../types/decision.ts";
 
 export function useWorld() {
     const [world, setWorld] = useState<WorldState | null>(null);
@@ -16,11 +16,7 @@ export function useWorld() {
             const data = await getWorld();
             setWorld(data);
         } catch (err: unknown) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to load world",
-            );
+            setError(err instanceof Error ? err.message : "Unable to load world");
         } finally {
             setIsLoading(false);
         }
@@ -35,11 +31,7 @@ export function useWorld() {
             setWorld(result.world);
             return result.decisions;
         } catch (err: unknown) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to advance simulation",
-            );
+            setError(err instanceof Error ? err.message : "Unable to advance simulation");
             return [];
         } finally {
             setIsLoading(false);

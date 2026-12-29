@@ -1,5 +1,5 @@
 import type { Agent, WorldState } from "../types/world.js";
-import { employerRecord } from "../engine/employerRecord.js";
+import { employerRecord } from "../rules/jobs/employerRecord.js";
 import { farmProfitPerUnit, wagePerUnit, type FoodValuation } from "./economics.js";
 
 export const TRUSTED_REPUTATION = 50;

@@ -1,12 +1,6 @@
-export type PolicyRule =
-    | "AGENT_EXISTS"
-    | "QUANTITY_IS_VALID"
-    | "INVENTORY_IS_SUFFICIENT";
+export type PolicyRule = "AGENT_EXISTS" | "QUANTITY_IS_VALID" | "INVENTORY_IS_SUFFICIENT";
 
-export type PolicyViolationCode =
-    | "AGENT_NOT_FOUND"
-    | "INVALID_QUANTITY"
-    | "INSUFFICIENT_INVENTORY";
+export type PolicyViolationCode = "AGENT_NOT_FOUND" | "INVALID_QUANTITY" | "INSUFFICIENT_INVENTORY";
 
 export interface PolicyViolation {
     code: PolicyViolationCode;

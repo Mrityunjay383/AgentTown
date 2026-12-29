@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import worldRoutes from "./routes/world.routes.js";
+import worldRoutes from "./api/world.routes.js";
 
 dotenv.config();
 

@@ -1,4 +1,3 @@
-
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getWorld } from "../../../../api/world.api.ts";
@@ -28,7 +27,14 @@ describe("useWorld", () => {
                     land: 0,
                 },
             ],
-            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 3, sellsFoodAt: 3, sellsLandAt: 250 },
+            system: {
+                cash: 10_000,
+                food: 500,
+                land: 100,
+                buysFoodAt: 3,
+                sellsFoodAt: 3,
+                sellsLandAt: 250,
+            },
             productions: [],
             jobs: [],
         };
@@ -63,7 +69,14 @@ describe("useWorld", () => {
         const initialWorld = {
             tick: 0,
             agents: [],
-            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 3, sellsFoodAt: 3, sellsLandAt: 250 },
+            system: {
+                cash: 10_000,
+                food: 500,
+                land: 100,
+                buysFoodAt: 3,
+                sellsFoodAt: 3,
+                sellsLandAt: 250,
+            },
             productions: [],
             jobs: [],
         };
@@ -71,14 +84,19 @@ describe("useWorld", () => {
         const updatedWorld = {
             tick: 1,
             agents: [],
-            system: { cash: 10_000, food: 500, land: 100, buysFoodAt: 3, sellsFoodAt: 3, sellsLandAt: 250 },
+            system: {
+                cash: 10_000,
+                food: 500,
+                land: 100,
+                buysFoodAt: 3,
+                sellsFoodAt: 3,
+                sellsLandAt: 250,
+            },
             productions: [],
             jobs: [],
         };
 
-        vi.mocked(getWorld)
-            .mockResolvedValueOnce(initialWorld)
-            .mockResolvedValueOnce(updatedWorld);
+        vi.mocked(getWorld).mockResolvedValueOnce(initialWorld).mockResolvedValueOnce(updatedWorld);
 
         const { result } = renderHook(() => useWorld());
 
@@ -94,5 +112,4 @@ describe("useWorld", () => {
 
         expect(getWorld).toHaveBeenCalledTimes(2);
     });
-
 });

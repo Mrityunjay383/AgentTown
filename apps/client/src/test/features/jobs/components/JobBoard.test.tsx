@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { JobBoard } from "../../../../features/world/components/JobBoard.tsx";
+import { JobBoard } from "../../../../features/jobs/components/JobBoard.tsx";
 import type { Agent, Job } from "../../../../types/world.ts";
 
 const cora: Agent = {

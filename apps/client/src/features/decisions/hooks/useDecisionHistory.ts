@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getWorldHistory } from "../../../api/world.api";
 import type { DecisionRecord } from "../../../types/decision";
 
-export function useWorldHistory() {
+export function useDecisionHistory() {
     const [history, setHistory] = useState<DecisionRecord[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);

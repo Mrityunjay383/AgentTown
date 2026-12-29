@@ -1,6 +1,6 @@
 import {render, screen} from "@testing-library/react";
 import {describe, expect, it} from "vitest";
-import {AgentCard} from "../../../../features/world/components/AgentCard.tsx";
+import {AgentCard} from "../../../../features/agents/components/AgentCard.tsx";
 import type {Agent} from "../../../../types/world.ts";
 
 const mira: Agent = {

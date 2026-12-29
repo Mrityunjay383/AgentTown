@@ -1,4 +1,4 @@
-import { apiClient } from "./index";
+import { apiClient } from "./client";
 import type {JobOutcome, Production, WorldState} from "../types/world.ts";
 import type {DecisionRecord} from "../types/decision.ts";
 

@@ -1,29 +1,45 @@
-export type DecisionStatus =
-    | "REJECTED"
-    | "EXECUTED"
-    | "SETTLEMENT_FAILED";
+export type AgentAction =
+    | { type: "SELL_TO_SYSTEM"; agentId: string; quantity: number }
+    | { type: "BUY_FROM_SYSTEM"; agentId: string; quantity: number }
+    | { type: "BUY_LAND"; agentId: string; units: number }
+    | { type: "START_FARMING"; agentId: string; units: number }
+    | { type: "POST_JOB"; agentId: string; units: number; payment: number }
+    | { type: "CANCEL_JOB"; agentId: string; jobId: string }
+    | { type: "ACCEPT_JOB"; agentId: string; jobId: string }
+    | { type: "WAIT"; agentId: string };
+
+export type PolicyCheck = {
+    rule: string;
+    passed: boolean;
+    missedViolation: boolean;
+};
+
+export type PolicyViolation = {
+    code: string;
+    message: string;
+    reputationPenalty: number;
+};
+
+export type PolicyResult = {
+    accepted: boolean;
+    violations: PolicyViolation[];
+    checks: PolicyCheck[];
+};
+
+export type DecisionStatus = "REJECTED" | "EXECUTED" | "SETTLEMENT_FAILED";
 
 export interface DecisionRecord {
     id: string;
     tick: number;
     agentId: string;
     agentName: string;
-
     goal: string;
     rationale: string;
-    action: {
-        type: string;
-        [key: string]: unknown;
-    };
-
-    policy: {
-        [key: string]: unknown;
-    };
+    action: AgentAction;
+    policy: PolicyResult;
     reputationPenalty: number;
-
     status: DecisionStatus;
     outcomeMessage: string;
-
     cashBefore: number;
     cashAfter: number;
     foodBefore: number;

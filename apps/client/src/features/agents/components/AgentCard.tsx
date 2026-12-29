@@ -1,4 +1,11 @@
 import type { Agent, Production } from "../../../types/world";
+import { humanize } from "../../../shared/format";
+
+function reputationColor(reputation: number): string {
+    if (reputation >= 70) return "text-emerald-400";
+    if (reputation >= 40) return "text-amber-400";
+    return "text-red-400";
+}
 
 type AgentCardProps = {
     agent: Agent;
@@ -7,13 +14,6 @@ type AgentCardProps = {
 };
 
 export function AgentCard({ agent, currentWork, employerName }: AgentCardProps) {
-    const reputationColor =
-        agent.reputation >= 70
-            ? "text-emerald-400"
-            : agent.reputation >= 40
-                ? "text-amber-400"
-                : "text-red-400";
-
     return (
         <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 shadow-lg transition-colors hover:border-slate-700 sm:p-6">
             {/* Agent identity */}
@@ -49,7 +49,7 @@ export function AgentCard({ agent, currentWork, employerName }: AgentCardProps) 
                     Current Goal
                 </p>
                 <p className="mt-2 text-sm font-medium text-slate-200">
-                    {agent.goal.replaceAll("_", " ")}
+                    {humanize(agent.goal)}
                 </p>
             </div>
 
@@ -84,7 +84,7 @@ export function AgentCard({ agent, currentWork, employerName }: AgentCardProps) 
                     label="Reputation"
                     value={agent.reputation}
                     description="Reputation score"
-                    valueColor={reputationColor}
+                    valueColor={reputationColor(agent.reputation)}
                 />
             </div>
         </section>
